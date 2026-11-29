@@ -6,9 +6,9 @@ class Muxctl < Formula
   desc "TypeScript CLI + engine for the cmux control API: spawn/split, todos, orphans"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/mux-control
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-v0.58.0/muxctl_v0.58.0_darwin_arm64.zip"
-  version "0.58.0"
-  sha256 "2c721ce9ad18046efe613902bebb3c652494f42b4d29c976ad548a33adeef994"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-v0.59.0/muxctl_v0.59.0_darwin_arm64.zip"
+  version "0.59.0"
+  sha256 "bcdbb67b5eb387f74a3d10a6fbc0a09432b55cba9e1f749c6d2b0275d3b77695"
 
   # muxctl finds a repo's checkout with `urd repos get`. Tap-qualified: a bare name resolves
   # to homebrew/core first, and is ambiguous when another tap ships a `urd`.
