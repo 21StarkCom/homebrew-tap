@@ -8,9 +8,9 @@ class MuxctlLinux < Formula
   desc "TypeScript CLI + engine for the cmux control API, on Linux through tmux"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/mux-control
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-linux-v0.56.0/muxctl_v0.56.0_linux_x64.zip"
-  version "0.56.0"
-  sha256 "7aecb9ec4e963471e925b665ffaa3dfff66451dd4ce31f113a78744f8b81094b"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-linux-v0.57.0/muxctl_v0.57.0_linux_x64.zip"
+  version "0.57.0"
+  sha256 "0353c53a7ebca70597a43bfa7ce31c5454d6a917c430be6e3b40a00c8dc788e7"
 
   # muxctl finds a repo's checkout with `urd repos get`; urd-linux installs that `urd`.
   depends_on "21starkcom/tap/urd-linux"
