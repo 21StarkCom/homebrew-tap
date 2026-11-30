@@ -8,9 +8,9 @@ class ValkyrieLinux < Formula
   desc "Agent launchers for Claude Code and Codex, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-linux-v0.20.0/valkyrie_0.20.0_linux_x64.zip"
-  version "0.20.0"
-  sha256 "da73a403c3845a1bbef5f1bb9f6b6f2066ec6259fd8f580899b68f7dbe165b7b"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-linux-v0.21.0/valkyrie_0.21.0_linux_x64.zip"
+  version "0.21.0"
+  sha256 "5a76670861225b815c3c43622dbc67c357031a2457d097beb8595c336452b8db"
 
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
