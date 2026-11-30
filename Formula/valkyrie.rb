@@ -5,9 +5,9 @@ class Valkyrie < Formula
   desc "Agent launchers: Claude Code and Codex sessions in tabs and worktrees"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.20.0/valkyrie_0.20.0_darwin_arm64.zip"
-  version "0.20.0"
-  sha256 "4690fa77b13e63b0de12c891aeeea9102b40e95ccffa3f16203e67a4f2b456ef"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.21.0/valkyrie_0.21.0_darwin_arm64.zip"
+  version "0.21.0"
+  sha256 "9ead469b42994cb97b956b1b4a8e74b209807d9ae52c4e5e0ffcbb5a0c586fc2"
 
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
