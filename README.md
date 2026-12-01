@@ -582,7 +582,7 @@ daemon or MCP server. Evinced engineers install it from the mirror, `GetEvinced/
 
 ```sh
 brew install 21StarkCom/tap/ticketctl
-ticketctl config init    # once: write ~/.config/ticketctl/config.toml, then fill its [jira] table
+ticketctl config init    # once: write config.toml under $XDG_CONFIG_HOME/ticketctl, else ~/.config/ticketctl; then fill its [jira] table
 ```
 
 The zip is the Developer-ID-signed + notarized `ticketctl` binary. It ships in alfred's
@@ -894,7 +894,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | Entry | Source repo | Release step that calls the bumper | Runs on |
 |---|---|---|---|
 | `agent-seats` | agent-seats | `scripts/release-darwin.sh` | the signing Mac |
-| `alfred` | odin | `packages/toolbox/scripts/release-darwin.sh` (run by `make -C packages/toolbox ship`), for an `alfred-v*` tag | the signing Mac |
+| `alfred` | odin | `packages/toolbox/scripts/release-darwin.sh` (run by `make -C packages/toolbox ship`), for an `alfred-v*` tag (`--asset-suffix alfred_v<version>_darwin_arm64.zip`: the release also holds ticketctl's zip) | the signing Mac |
 | `bragi` | bragi | `scripts/release-darwin.sh` | the signing Mac |
 | `brain` | atlas | `scripts/release-darwin.sh`, for a `cli-v*` tag | the signing Mac |
 | `floorplan` | floorplan | `scripts/release-floorplan.sh`, for a `floorplan-v*` tag | the operator's Mac |

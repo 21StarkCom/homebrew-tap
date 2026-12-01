@@ -2,7 +2,8 @@
 
 # Signed (Developer ID) + notarized macOS build of ticketctl: a Jira-only ticket
 # CLI built from alfred's Jira code, for Evinced engineers. Its config is
-# ~/.config/ticketctl/config.toml (`ticketctl config init` writes a template).
+# config.toml under $XDG_CONFIG_HOME/ticketctl, else ~/.config/ticketctl
+# (`ticketctl config init` writes a template).
 class Ticketctl < Formula
   desc "Jira-only ticket CLI built from alfred's Jira code"
   homepage "https://github.com/21StarkCom/homebrew-tap"
