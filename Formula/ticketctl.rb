@@ -8,9 +8,9 @@ class Ticketctl < Formula
   desc "Jira-only ticket CLI built from alfred's Jira code"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/odin
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.99.2/ticketctl_v0.99.2_darwin_arm64.zip"
-  version "0.99.2"
-  sha256 "633fe2a7fd88a6e41d0c0c03a757f09313b431a8c8b22859eb2c337656ecc93d"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.100.0/ticketctl_v0.100.0_darwin_arm64.zip"
+  version "0.100.0"
+  sha256 "5da3072da7f1ce47041657ece2e5f48f1d281cadefae7dfe1616ccfe7557cabd"
 
   depends_on arch: :arm64
   depends_on :macos
