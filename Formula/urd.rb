@@ -8,9 +8,9 @@ class Urd < Formula
   desc "Local identity and infra cache: one SQLite file, synced from vendors"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/urd
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/urd-v0.16.0/urd_v0.16.0_darwin_arm64.zip"
-  version "0.16.0"
-  sha256 "1405053732e23cc12550b2d7afbf8b784aa72059a502a82874fd1d057189713f"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/urd-v0.17.0/urd_v0.17.0_darwin_arm64.zip"
+  version "0.17.0"
+  sha256 "2b7d46fd965c81fc6aa9c7da5e4799eb05681b7abbbb2f6f3cd55f1c31ed1be9"
 
   depends_on arch: :arm64
   depends_on :macos
