@@ -15,10 +15,12 @@ class Slackctl < Formula
   depends_on :macos
 
   def install
+    # The zip holds slackctl and a README.md; only the binary is installed.
     bin.install "slackctl"
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/slackctl version")
+    # `slackctl version` prints "slackctl v<version>".
+    assert_match "slackctl v#{version}", shell_output("#{bin}/slackctl version")
   end
 end

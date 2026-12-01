@@ -502,6 +502,8 @@ The [`slackctl`](https://github.com/21StarkCom/slackctl) CLI: the Slack Lists ca
 fleet's tools on the command line. It calls tyr's Slack package (`tyr/slack`), as `frigg`'s
 Slack capabilities do, and each List command takes and prints the JSON of the same
 `frigg invoke` capability. Evinced engineers install it from the mirror, `GetEvinced/tap`.
+It is not the `slackctl` of stark-slack-indexer's `cli/`, a different tool with the same
+command name: keep only one of the two on your `PATH`.
 
 ```sh
 brew install 21StarkCom/tap/slackctl
@@ -512,8 +514,8 @@ slackctl version
 slackctl auth test --json
 ```
 
-The zip is the Developer-ID-signed + notarized `slackctl` binary, from slackctl's `v*`
-release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
+The zip holds the Developer-ID-signed + notarized `slackctl` binary and its README, from
+slackctl's `v*` release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
 and the `WRITE` pair) wins over the config file's command. Each List write needs
 `TYR_SLACK_LIST_WRITES_ENABLE=1`, and `list delete` also needs `TYR_SLACK_LIST_DELETE_ENABLE=1`.
 
