@@ -2,14 +2,14 @@
 
 Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew as
 `21StarkCom/tap`. It puts the fleet's tools on an Apple Silicon Mac with one
-`brew install`: 23 formulae for the CLIs and 4 casks for the GUI apps, each a signed
+`brew install`: 24 formulae for the CLIs and 4 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus eight `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box and idun's two apps
 (`idun-linux` and `valkyrie-linux`). Every entry is [public](#public-entries): it downloads from a
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Every entry installs today; 33 of the 35 are re-pinned on each release
+**Status:** active. Every entry installs today; 34 of the 36 are re-pinned on each release
 of their source repo, and the other two are named under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
@@ -64,6 +64,7 @@ and works as before.
 | `muxctl-linux` | formula | [mux-control](https://github.com/21StarkCom/mux-control) | `muxctl`, `hermod` (a link to `muxctl`) | `bun build --compile` | none | none: Linux x86_64 |
 | `odinctl` | formula | [odin](https://github.com/21StarkCom/odin) | `odinctl`, `odin` | node ESM tree | Developer ID + notarized `odin-face` and `desk`; its `claude` is Anthropic-signed | any |
 | `plume` | formula | [plume](https://github.com/21StarkCom/plume) | `plume`, `plume-*` | Go | ad-hoc | any |
+| `slackctl` | formula | [slackctl](https://github.com/21StarkCom/slackctl) | `slackctl` | Go | Developer ID + notarized | any |
 | `sleipnir` | formula | [sleipnir](https://github.com/21StarkCom/sleipnir) | `slp`, `sleipnir`, `huginn`, `sleipnir-mcp` | minified Bun bundles | Developer ID + notarized native modules in the zip; ad hoc once installed | any |
 | `sonar` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | ad-hoc | any |
 | `sonar-linux` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | none | none: Linux x86_64 |
@@ -495,6 +496,27 @@ plume is `CGO_ENABLED=0` pure Go and its `release.yml` genuinely cross-compiles
 `go install` straight from the `plume` repo; the formula pins the darwin/arm64
 tarball only. That build carries Go's linker **ad-hoc** signature, not a Developer ID.
 
+## slackctl
+
+The [`slackctl`](https://github.com/21StarkCom/slackctl) CLI: the Slack Lists calls of the
+fleet's tools on the command line. It calls tyr's Slack package (`tyr/slack`), as `frigg`'s
+Slack capabilities do, and each List command takes and prints the JSON of the same
+`frigg invoke` capability. Evinced engineers install it from the mirror, `GetEvinced/tap`.
+
+```sh
+brew install 21StarkCom/tap/slackctl
+slackctl version
+# once: write ~/.config/slackctl/config.toml (SLACKCTL_CONFIG names another), commands, never tokens:
+#   read_token_command = "mimir get <item id> user_oauth_token"
+#   write_token_command = "mimir get <item id> user_oauth_token"
+slackctl auth test --json
+```
+
+The zip is the Developer-ID-signed + notarized `slackctl` binary, from slackctl's `v*`
+release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
+and the `WRITE` pair) wins over the config file's command. Each List write needs
+`TYR_SLACK_LIST_WRITES_ENABLE=1`, and `list delete` also needs `TYR_SLACK_LIST_DELETE_ENABLE=1`.
+
 ## sleipnir
 
 The [`sleipnir`](https://github.com/21StarkCom/sleipnir) CLI — drives dedicated,
@@ -912,6 +934,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | `muxctl-linux` | mux-control | `ts/scripts/release-darwin.sh` (`--asset-suffix linux_x64.zip`) | the signing Mac |
 | `odinctl` | odin | `scripts/release-odinctl.sh`, for an `odinctl-v*` tag | the signing Mac |
 | `plume` | plume | `.github/workflows/release.yml` | GitHub Actions |
+| `slackctl` | slackctl | `scripts/release-darwin.sh`, for a `v*` tag | the signing Mac |
 | `sleipnir` | sleipnir | `scripts/release-darwin.sh` | the signing Mac |
 | `sonar` | sonar | `.github/workflows/release.yml` `bump-tap` | GitHub Actions |
 | `sonar-linux` | sonar | `.github/workflows/release.yml` `bump-tap` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
@@ -929,7 +952,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | `idavoll` (cask) | idavoll | the Mac release steps in `mac/README.md`, after the publish of a `mac-v*` tag (`--asset-suffix .pkg`) | the operator's Mac |
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 
-agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx` and `ghx-linux`), remote-boxes' (`box` and `box-linux`), alfred's (`alfred` and `ticketctl`) and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
+agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx` and `ghx-linux`), remote-boxes' (`box` and `box-linux`), alfred's (`alfred` and `ticketctl`), slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
