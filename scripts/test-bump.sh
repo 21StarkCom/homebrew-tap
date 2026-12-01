@@ -150,7 +150,7 @@ shift
   sub="$1"
   shift
 }
-jqx="" accept="" path="" repo="" head="" state_f="" title="" body="" match="" num="" squash=false del=false
+jqx="" accept="" path="" repo="" head="" state_f="" title="" body="" match="" num="" squash=false del=false admin=false
 add_l="" rm_l="" method=GET fields="" input=""
 # The sha256 of file $1.
 h() { { sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } | cut -c1-64; }
@@ -174,6 +174,7 @@ do
     --match-head-commit) match="$2"; shift ;;
     --squash) squash=true ;;
     --delete-branch) del=true ;;
+    --admin) admin=true ;;
     -*) bad "unexpected flag $1" ;;
     *) if [ "$cmd" = api ]; then path="$1"; else num="$1"; fi ;;
   esac
@@ -322,6 +323,17 @@ case "$cmd" in
       merge)
         [ -f "$d/head" ] || nf
         $squash && $del || bad "merge without --squash --delete-branch"
+        # gh's own check, before it sends the merge: a BLOCKED PR, as the tap's
+        # ruleset on main makes each one, merges only with --admin.
+        [ "$(cat "$S/view_mss" 2>/dev/null || echo CLEAN)" != BLOCKED ] || $admin || {
+          echo "X Pull request $TAP#$num is not mergeable: the base branch policy prohibits the merge." >&2
+          exit 1
+        }
+        # GitHub's own refusal, as for a token of no bypass actor.
+        [ ! -f "$S/merge.refuse" ] || {
+          echo "GraphQL: Repository rule violations found for refs/heads/main. (mergePullRequest)" >&2
+          exit 1
+        }
         [ "$match" = "$(g rev-parse -q --verify "refs/heads/$(cat "$d/head")")" ] || {
           echo "gh: Head branch was modified. Review and try the merge again. (HTTP 409)" >&2
           exit 1
@@ -809,8 +821,32 @@ new_rig
 add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
 set_runs "${ALL_GREEN[@]}"
 bump demo v1.2.3 --merge
-check "every named workflow green: squash-merged, pinned to the head it read" eval 'is_code 0 && stdout_is "42$NL" && [ "$(pr_field 42 state)" = MERGED ] && grep -q "^pr merge 42 -R $TAP --squash --delete-branch --match-head-commit [0-9a-f]\{40\}$" "$R/gh/log"'
+check "every named workflow green: squash-merged as an admin, pinned to the head it read" eval 'is_code 0 && stdout_is "42$NL" && [ "$(pr_field 42 state)" = MERGED ] && grep -q "^pr merge 42 -R $TAP --admin --squash --delete-branch --match-head-commit [0-9a-f]\{40\}$" "$R/gh/log"'
 check "the merged branch is deleted" eval '[ -z "$(tip_of bump/demo-1.2.3)" ]'
+
+# STARK-20980: the ruleset "main: admins only" makes GitHub read each bump PR
+# as BLOCKED, even with every check green; gh refuses that without --admin.
+new_rig
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+set_runs "${ALL_GREEN[@]}"
+echo BLOCKED >"${R}/gh/view_mss"
+BUDGET=3 bump demo v1.2.3 --merge
+check "a green PR that the ruleset leaves BLOCKED merges at once with --admin" eval 'is_code 0 && stdout_is "42$NL" && [ "$(pr_field 42 state)" = MERGED ] && [ "$(gh_calls "pr merge")" = 1 ] && stderr_has "merged PR #42" && stderr_lacks "not mergeable"'
+
+new_rig
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+set_runs "bump.yml completed success" "formulae.yml completed failure" "secret-scan.yml completed success"
+echo BLOCKED >"${R}/gh/view_mss"
+BUDGET=50 bump demo v1.2.3 --merge
+check "a BLOCKED PR with a failed run still never reaches the merge" eval 'is_code 1 && [ "$(pr_field 42 state)" = OPEN ] && [ "$(gh_calls "pr merge")" = 0 ] && stderr_has "did not succeed"'
+
+new_rig
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+set_runs "${ALL_GREEN[@]}"
+echo BLOCKED >"${R}/gh/view_mss"
+touch "${R}/gh/merge.refuse"
+BUDGET=3 bump demo v1.2.3 --merge
+check "a merge GitHub refuses (no bypass actor) polls out the budget, then fails" eval 'is_code 1 && [ "$(pr_field 42 state)" = OPEN ] && [ "$(gh_calls "pr merge")" = 3 ] && stderr_has "gh pr merge: GraphQL: Repository rule violations" && stderr_has "after 3 polls"'
 
 new_rig
 add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
