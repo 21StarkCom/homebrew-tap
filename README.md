@@ -69,7 +69,7 @@ and works as before.
 | `sonar` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | ad-hoc | any |
 | `sonar-linux` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | none | none: Linux x86_64 |
 | `stark-statusline` | formula | [idavoll](https://github.com/21StarkCom/idavoll) | `stark-statusline` | Go | ad-hoc | 13 (Ventura) |
-| `ticketctl` | formula | [odin](https://github.com/21StarkCom/odin) | `ticketctl` | Go | Developer ID + notarized | any |
+| `ticketctl` | formula | [ticketctl](https://github.com/21StarkCom/ticketctl) | `ticketctl` | Go | Developer ID + notarized | any |
 | `tyr` | formula | [tyr](https://github.com/21StarkCom/tyr) | `tyr` (frozen at v0.109.0) | Go | Developer ID + notarized | any |
 | `urd` | formula | [urd](https://github.com/21StarkCom/urd) | `urd` | Go | ad-hoc | any |
 | `urd-linux` | formula | [urd](https://github.com/21StarkCom/urd) | `urd` | Go | none | none: Linux x86_64 |
@@ -599,8 +599,8 @@ with Go's bin directory on `PATH`: `install` wires that binary by its absolute p
 
 ## ticketctl
 
-The [`ticketctl`](https://github.com/21StarkCom/odin) CLI: a Jira-only ticket CLI for
-Evinced engineers, built from alfred's Jira code in odin's `packages/toolbox`. It keeps
+The [`ticketctl`](https://github.com/21StarkCom/ticketctl) CLI: a Jira-only ticket CLI for
+Evinced engineers, built in `21StarkCom/ticketctl` from a copy of alfred's Jira code. It keeps
 alfred's `task` verbs, flags, exit codes and JSON on Jira, with no Slack, mail, ClickUp,
 daemon or MCP server. Evinced engineers install it from the mirror, `GetEvinced/tap`.
 
@@ -609,8 +609,8 @@ brew install 21StarkCom/tap/ticketctl
 ticketctl config init    # once: write config.toml under $XDG_CONFIG_HOME/ticketctl, else ~/.config/ticketctl; then fill its [jira] table
 ```
 
-The zip is the Developer-ID-signed + notarized `ticketctl` binary. It ships in alfred's
-`alfred-v*` release from odin, beside alfred's own zip, so its version follows alfred's.
+The zip is the Developer-ID-signed + notarized `ticketctl` binary. It ships in the
+`v*` releases of its own repo, `21StarkCom/ticketctl`, so its version no longer follows alfred's.
 Each write needs `TYR_JIRA_ISSUE_WRITES_ENABLE=1`.
 
 ## tyr
@@ -918,7 +918,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | Entry | Source repo | Release step that calls the bumper | Runs on |
 |---|---|---|---|
 | `agent-seats` | agent-seats | `scripts/release-darwin.sh` | the signing Mac |
-| `alfred` | odin | `packages/toolbox/scripts/release-darwin.sh` (run by `make -C packages/toolbox ship`), for an `alfred-v*` tag (`--asset-suffix alfred_v<version>_darwin_arm64.zip`: the release also holds ticketctl's zip) | the signing Mac |
+| `alfred` | odin | `packages/toolbox/scripts/release-darwin.sh` (run by `make -C packages/toolbox ship`), for an `alfred-v*` tag (`--asset-suffix alfred_v<version>_darwin_arm64.zip`) | the signing Mac |
 | `bragi` | bragi | `scripts/release-darwin.sh` | the signing Mac |
 | `brain` | atlas | `scripts/release-darwin.sh`, for a `cli-v*` tag | the signing Mac |
 | `floorplan` | floorplan | `scripts/release-floorplan.sh`, for a `floorplan-v*` tag | the operator's Mac |
@@ -941,7 +941,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | `sonar` | sonar | `.github/workflows/release.yml` `bump-tap` | GitHub Actions |
 | `sonar-linux` | sonar | `.github/workflows/release.yml` `bump-tap` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
 | `stark-statusline` | idavoll | `statusline/release.sh` (`make statusline-release STATUSLINE_VERSION=X.Y.Z`), for a `statusline-v*` tag | the operator's Mac |
-| `ticketctl` | odin | `packages/toolbox/scripts/release-darwin.sh` (run by `make -C packages/toolbox ship`), for an `alfred-v*` tag (`--asset-suffix ticketctl_v<version>_darwin_arm64.zip`) | the signing Mac |
+| `ticketctl` | ticketctl | `scripts/release-darwin.sh`, for a `v*` tag (`--asset-suffix ticketctl_v<version>_darwin_arm64.zip`) | the signing Mac |
 | `tyr` | tyr | none: tyr is library-only and ships no binary, so the formula stays on its last CLI release | — |
 | `urd` | urd | `scripts/release.sh`, after its tag's `.github/workflows/release.yml` publishes | the devbox |
 | `urd-linux` | urd | `scripts/release.sh` (`--asset-suffix linux_amd64.zip`) | the devbox |
@@ -954,7 +954,7 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 | `idavoll` (cask) | idavoll | the Mac release steps in `mac/README.md`, after the publish of a `mac-v*` tag (`--asset-suffix .pkg`) | the operator's Mac |
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 
-agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx` and `ghx-linux`), remote-boxes' (`box` and `box-linux`), alfred's (`alfred` and `ticketctl`), slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
+agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx` and `ghx-linux`), remote-boxes' (`box` and `box-linux`), alfred's, ticketctl's, slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
