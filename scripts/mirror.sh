@@ -628,9 +628,9 @@ ensure_asset() {
     rid="$(dst_gh api -X POST "repos/${TARGET_REPO}/releases" -f tag_name="${tag}" -f target_commitish=main \
       -f name="${name} ${ver[${name}]}" -F draft=true -f make_latest=false -f body="${body}" \
       --jq .id)" || {
-      fail_entry "${name}" "cannot create the release ${tag}"
-      return 0
-    }
+        fail_entry "${name}" "cannot create the release ${tag}"
+        return 0
+      }
     draft=true
   else
     # A dead run's incomplete upload; no entry can pin it.
@@ -792,7 +792,7 @@ write_renames() {
 
 # Rewrites the README block from the marked files in the clone.
 write_readme() {
-  local block f name k v home src line sep=""
+  local block f name k v home src line sep="" has_block=false
   block="${BEGIN_MARK}
 ## Mirrored from 21StarkCom/homebrew-tap
 
@@ -834,8 +834,11 @@ that also taps \`21StarkCom/tap\` must use full names in every \`brew\` command,
     block+="${NL}| \`${name}\` | ${k} | ${v} | [${home#https://github.com/}](${home}) |"
   done
   block+="${NL}${END_MARK}"
-  if [[ -f "${clone}/README.md" ]] && grep -qxF -- "${BEGIN_MARK}" "${clone}/README.md" &&
-     grep -qxF -- "${END_MARK}" "${clone}/README.md"
+  # The test is outside the `if`, so the `if` condition is one line: `brew style`
+  # loses the end of a multi-line `if` condition under shfmt 3.15.
+  [[ -f "${clone}/README.md" ]] && grep -qxF -- "${BEGIN_MARK}" "${clone}/README.md" &&
+    grep -qxF -- "${END_MARK}" "${clone}/README.md" && has_block=true
+  if ${has_block}
   then
     # The END line may be the file's last, with no newline after it.
     BLOCK="${block}" BEGIN_MARK="${BEGIN_MARK}" END_MARK="${END_MARK}" perl -0777 -pi -e '
