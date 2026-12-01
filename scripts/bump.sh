@@ -314,12 +314,14 @@ check_source_files() {
 # reused; other bytes under the name stop the run: a public asset is never
 # replaced. A draft left by a failed run has no tag yet, so a new draft is made.
 publish_asset() {
-  local found rid="" draft=false p_id="" p_state="" p_digest="" p_name="" _end got up err
+  local found rid="" draft=false p_id="" p_state="" p_digest="" p_name="" _end got up err asset_jq
   # The published release of the tag: its id, and the id, state and digest of
   # its asset of this name (ASSET_NAME_RE keeps the name safe in the jq string).
-  if found="$(gh api "repos/${TAP_REPO}/releases/tags/${pub_tag}" --jq '
-     ([.assets[] | select(.name == "'"${a_name}"'")][0] // {}) as $a
-     | [.id, ($a.id // ""), ($a.state // ""), ($a.digest // ""), "."] | map(tostring) | join("\u001f")' 2>"${tmp}/gh.err")"
+  # The jq program is in a variable, so the `if` condition is one line: `brew
+  # style` loses the end of a multi-line `if` condition under shfmt 3.15.
+  asset_jq='([.assets[] | select(.name == "'"${a_name}"'")][0] // {}) as $a
+     | [.id, ($a.id // ""), ($a.state // ""), ($a.digest // ""), "."] | map(tostring) | join("\u001f")'
+  if found="$(gh api "repos/${TAP_REPO}/releases/tags/${pub_tag}" --jq "${asset_jq}" 2>"${tmp}/gh.err")"
   then
     IFS=$'\x1f' read -r rid p_id p_state p_digest _end <<<"${found}"
   else
@@ -405,9 +407,9 @@ bumper_shape() {
   # One line of "<ahead_by> <tip tree> <changed files>", then the patch.
   out="$(gh api "repos/${TAP_REPO}/compare/main...$1" --jq \
     '"\(.ahead_by) \(.commits[-1].commit.tree.sha) \([.files[].filename] | join(","))\n\(.files[0].patch // "")"')" || {
-    say "    could not compare main...$1 on ${TAP_REPO}"
-    return 1
-  }
+      say "    could not compare main...$1 on ${TAP_REPO}"
+      return 1
+    }
   read -r ahead tree files <<<"${out%%"${NL}"*}"
   patch="${out#*"${NL}"}"
   if [[ "${ahead}" != 1 ]]

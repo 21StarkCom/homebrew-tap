@@ -479,7 +479,7 @@ head_of() { tgt rev-parse main 2>/dev/null; }
 head_is() { [[ "$(head_of)" == "$1" ]]; }
 aac_same() {
   [[ "$(tgt rev-parse "${1:-main}:Formula/aac.rb")" == "${AAC_SHA}" &&
-  "$(tgt rev-parse "${1:-main}:Formula/evinced.rb")" == "${EVINCED_SHA}" ]]
+    "$(tgt rev-parse "${1:-main}:Formula/evinced.rb")" == "${EVINCED_SHA}" ]]
 }
 readme_has() { tgt_file README.md | grep -qF -- "$1"; }
 readme_lacks() { ! readme_has "$1"; }
