@@ -932,7 +932,9 @@ bumper, which reads them back from the published GitHub Release and opens a PR h
 agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx` and `ghx-linux`), remote-boxes' (`box` and `box-linux`), alfred's (`alfred` and `ticketctl`) and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
-Actions: read on this tap. Every other bump PR stays open for a hand merge with
+Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
+bypass actor of the ruleset on `main` (the repo's admin role or its one GitHub App): GitHub
+refuses any other token, and the run polls out its budget, then fails. Every other bump PR stays open for a hand merge with
 `ghx pr-merge`, titled `chore(STARK-<n>): …` when a ticket covers it and labeled
 `no-ticket` (by `bump.sh`) while its title names no ticket.
 

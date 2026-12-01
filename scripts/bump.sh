@@ -115,13 +115,13 @@ the next run on the branch retries it; a failed retitle stops the run.
 formulae, secret-scan) has a run for the PR's exact head that concluded
 success, with gh pr merge --admin --squash --delete-branch --match-head-commit.
 --admin is there because the tap's ruleset on main lets only its bypass actors
-(the repo's admins) update main, so GitHub reads each PR as BLOCKED and gh
-refuses it without --admin. A token of no bypass actor still cannot merge: the
-run keeps polling, then fails. The gate above, not --admin, is the guard. A head
-that moves while it waits is gated afresh, and only if it is still the bumper's
-own one-commit shape. It fails at once on a closed PR, a failed run, a conflict
-or a human's head, and gives up after 240 polls 5 s apart. Reading the runs
-needs Actions: read on the token.
+(the repo's admin role and one GitHub App) update main, so GitHub reads each PR
+as BLOCKED and gh refuses it without --admin. A token of no bypass actor still
+cannot merge: the run keeps polling, then fails. The gate above, not --admin,
+is the guard. A head that moves while it waits is gated afresh, and only if it
+is still the bumper's own one-commit shape. It fails at once on a closed PR, a
+failed run, a conflict or a human's head, and gives up after 240 polls 5 s
+apart. Reading the runs needs Actions: read on the token.
 
 stdout: the PR number and nothing else. Empty means there is nothing to merge.
 Exit: 0 done or nothing to do, 1 refused or failed, 2 usage error.
@@ -665,9 +665,10 @@ merge_gate() {
     then
       # --admin: the ruleset "main: admins only" lets only its bypass actors
       # update main, so GitHub reads every bump PR as BLOCKED, and gh refuses a
-      # BLOCKED PR before it sends the merge. --admin drops only that client
-      # check; GitHub still refuses a user who is no bypass actor, and this gate,
-      # every run green on the pinned head, stays the guard.
+      # BLOCKED PR before it sends the merge. --admin drops that client check,
+      # and with it gh's BEHIND check and any merge queue (the tap has neither);
+      # GitHub still refuses a user who is no bypass actor, and this gate, every
+      # run green on the pinned head, stays the guard.
       if out="$(gh pr merge "${pr}" -R "${TAP_REPO}" --admin --squash --delete-branch --match-head-commit "${gated}" 2>&1)"
       then
         [[ -z "${out}" ]] || say "${out}"
