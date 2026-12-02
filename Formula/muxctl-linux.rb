@@ -27,6 +27,8 @@ class MuxctlLinux < Formula
       `muxctl ticket --repo <name>` finds the repo's checkout with `urd`, which this formula
       does not install. Install it to use that flag (or pass `--cwd <path>` instead):
         brew install 21StarkCom/tap/urd-linux
+      Run that line also when urd came in as an older muxctl's dependency, so that
+      `brew autoremove` keeps it.
     EOS
   end
 

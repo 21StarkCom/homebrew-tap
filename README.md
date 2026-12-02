@@ -437,7 +437,9 @@ cmux app over the inherited `CMUX_SOCKET_PATH`, so run it from inside a cmux sur
 set the socket env yourself). The formula does not depend on this tap's [`urd`](#urd) formula:
 muxctl runs `urd repos get` only for `muxctl ticket --repo <name>`, and its caveats name the
 `brew install 21StarkCom/tap/urd` line for that flag. Without `urd`, that flag exits 2 and says to
-install urd or pass `--cwd <path>`; every other verb runs as before.
+install urd or pass `--cwd <path>`; every other verb runs as before. A urd that an older
+muxctl installed as its dependency stays installed but becomes an orphan to `brew autoremove`:
+the caveats line, run once, marks it as installed on request.
 
 `muxctl` was `hermod`, from the `hermod` repo (now `mux-control`), up to 0.52.0. Each `muxctl`
 formula also installs `hermod` as a link to `muxctl`, and `formula_renames.json` maps `hermod`
