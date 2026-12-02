@@ -51,7 +51,8 @@ dry_run=false no_pr=false merge=false npos=0
 tap_root="" rel="" repo="" pinned="" tmp="" restore_ref="" branch=""
 a_id="" a_name="" sha="" pr="" pushed="" public=false pub_tag="" pub_url=""
 
-usage() {
+usage()
+{
   local text
   IFS= read -r -d '' text <<'EOF' || true
 Usage: scripts/bump.sh [flags] <entry> <tag> [flags]
@@ -140,17 +141,20 @@ EOF
 }
 
 say() { printf '%s\n' "$*" >&2; }
-die() {
+die()
+{
   say "bump.sh: $*"
   exit 1
 }
-usage_error() {
+usage_error()
+{
   say "bump.sh: $*"
   say "Run scripts/bump.sh --help for usage."
   exit 2
 }
 
-take_positional() {
+take_positional()
+{
   npos=$((npos + 1))
   case "${npos}" in
     1) entry="$1" ;;
@@ -163,7 +167,8 @@ pause() { perl -e 'select undef, undef, undef, $ARGV[0]' "${POLL_SECONDS}"; }
 
 copy_file() { perl -MFile::Copy -e 'copy($ARGV[0], $ARGV[1]) or die "copy $ARGV[0]: $!\n"' "$1" "$2"; }
 
-sha256_of() {
+sha256_of()
+{
   local out
   if command -v sha256sum >/dev/null 2>&1
   then
@@ -175,7 +180,8 @@ sha256_of() {
 }
 
 # Is $1's X.Y.Z core older than $2's? Pre-release parts never compare (I11).
-core_older() {
+core_older()
+{
   local IFS=. a b left=3
   # shellcheck disable=SC2086 # split both cores on '.' into six fields
   set -- ${1%%-*} ${2%%-*}
@@ -195,7 +201,8 @@ core_older() {
 
 # The checkout goes back to the ref the run started on (I15), and the local bump
 # branch goes: the remote one carries the bump.
-restore_checkout() {
+restore_checkout()
+{
   [[ -n "${restore_ref}" ]] || return 0
   local ref="${restore_ref}"
   restore_ref=""
@@ -206,7 +213,8 @@ restore_checkout() {
   git -C "${tap_root}" branch -q -D "${branch}" >/dev/null 2>&1 || true
 }
 
-cleanup() {
+cleanup()
+{
   local rc=$?
   # The exit contract is 0, 1 or 2: an unexpected tool failure is a failure.
   case "${rc}" in 0 | 1 | 2) ;; *) rc=1 ;; esac
@@ -220,7 +228,8 @@ cleanup() {
 
 # The entry's release repo, from its one asset url line (a public entry: its
 # source line), and the version it pins.
-read_entry() {
+read_entry()
+{
   local line urls=0 publics=0 sources=0 source=""
   while IFS= read -r line || [[ -n "${line}" ]]
   do
@@ -249,7 +258,8 @@ read_entry() {
 }
 
 # I3: a PR run starts from a clean checkout at origin's main.
-check_checkout() {
+check_checkout()
+{
   local dirty remote_main head
   git -C "${tap_root}" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     die "${tap_root} is not a git checkout; a PR run needs a clone of ${TAP_REPO}"
@@ -266,7 +276,8 @@ check_checkout() {
 # I6, I10: one read of the release supplies every asset field; exactly one asset
 # matches the suffix; it is downloaded by id and hashed, and the sidecar and
 # GitHub's digest must agree with that hash.
-resolve_asset() {
+resolve_asset()
+{
   local line kind size state digest s_id s_state s_count _end got side
   say "==> reading ${repo} ${tag}"
   line="$(gh api "repos/${repo}/releases/tags/${tag}" --jq '
@@ -315,7 +326,8 @@ resolve_asset() {
 
 # A public entry's asset must pass the source check before it is published: a
 # public asset cannot be called back.
-check_source_files() {
+check_source_files()
+{
   local hits
   say "==> checking ${a_name} for source (scripts/source-check.pl)"
   [[ -f "${tap_root}/scripts/source-check.pl" ]] || die "${tap_root}/scripts/source-check.pl is missing"
@@ -330,7 +342,8 @@ check_source_files() {
 # hash, then it is published. A release that holds the name with this hash is
 # reused; other bytes under the name stop the run: a public asset is never
 # replaced. A draft left by a failed run has no tag yet, so a new draft is made.
-publish_asset() {
+publish_asset()
+{
   local found rid="" draft=false p_id="" p_state="" p_digest="" p_name="" _end got up err asset_jq
   # The published release of the tag: its id, and the id, state and digest of
   # its asset of this name (ASSET_NAME_RE keeps the name safe in the jq string).
@@ -399,7 +412,8 @@ publish_asset() {
 
 # I5: each of the three lines matches exactly once, or nothing is written. The
 # rewrite goes to a copy, so the checkout is untouched until a mode writes it (I1).
-rewrite_entry() {
+rewrite_entry()
+{
   ENTRY="${rel}" REPO="${repo}" VER="${version}" ASSET="${a_id}" SHA="${sha}" PUB="${pub_url}" perl -0777 -pe '
     my $repo = quotemeta $ENV{REPO};
     # A public entry pins the release of this tap; any other, its source asset.
@@ -419,7 +433,8 @@ rewrite_entry() {
 # Decision 6: an existing bump branch is the bumper's own only while it is one
 # commit ahead of main that changes nothing but the entry's three lines. Read
 # through the compare API, so nothing is checked out (I15). Prints the tip's tree.
-bumper_shape() {
+bumper_shape()
+{
   local out ahead tree files patch
   # One line of "<ahead_by> <tip tree> <changed files>", then the patch.
   out="$(gh api "repos/${TAP_REPO}/compare/main...$1" --jq \
@@ -453,7 +468,8 @@ bumper_shape() {
 }
 
 # Commit the rewrite on bump/<entry>-<version>, push it, and open or reuse its PR.
-publish_pr() {
+publish_pr()
+{
   local scope="chore" title body tip tip_tree="" tree url found pr_marked=false pr_title="" final_title
   [[ -z "${ticket}" ]] || scope="chore(${ticket})"
   title="${scope}: bump ${entry} to ${tag}"
@@ -539,7 +555,8 @@ publish_pr() {
 # lacks; a pushed, open bump must not fail over its mark, so a failed step only
 # warns with the command that finishes it, and the next run on the branch
 # retries. A --merge run merges at once, so it gets no retitle hint.
-sync_no_ticket() {
+sync_no_ticket()
+{
   local pr="$1" final_title="$2" marked="$3" want=false
   ticket_titled "${final_title}" || want=true
   if [[ "${want}" = true ]] && [[ "${marked}" != true ]]
@@ -557,7 +574,8 @@ sync_no_ticket() {
 
 # Whether title $1 names a ticket, as ghx pr-merge reads it: TICKET_TITLE_RE
 # against the title with its leading whitespace trimmed.
-ticket_titled() {
+ticket_titled()
+{
   local t="$1"
   t="${t#"${t%%[![:space:]]*}"}"
   [[ ${t} =~ ${TICKET_TITLE_RE} ]]
@@ -566,7 +584,8 @@ ticket_titled() {
 # One reading of the gate's named checks for head $1: a line per workflow, then
 # 0 all succeeded, 1 one concluded otherwise, 2 the runs are unreadable for want
 # of Actions: read, 3 still pending (or a failed read, retried).
-checks_verdict() {
+checks_verdict()
+{
   local out f status concl red=false pending=false
   # The newest pull_request run of each named workflow for this head.
   local newest='[.workflow_runs[] | select(.event == "pull_request")] as $r
@@ -607,7 +626,8 @@ checks_verdict() {
 
 # I14, Decision 4: merge only when every named workflow concluded success for the
 # PR's exact head, pinned to that head.
-merge_gate() {
+merge_gate()
+{
   local polls=0 gated="" view state head mss runs rc reading="" shown="" out merge_shown=""
   local why="PR #${pr} is still not mergeable after ${POLL_BUDGET} polls"
   local fields='"\(.state) \(.headRefOid) \(.mergeStateStatus)"'
@@ -700,7 +720,8 @@ merge_gate() {
   return 1
 }
 
-main() {
+main()
+{
   local arg skip=false t
   # I12: help anywhere, outside an option's value and before --, does no work.
   for arg in "$@"

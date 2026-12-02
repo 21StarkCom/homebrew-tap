@@ -46,7 +46,8 @@ PUB_DL="https://github.com/21StarkCom/homebrew-tap/releases/download"
 passed=0 failed=0 rigs=0 name="" code=0 out="" err="" R=""
 NL=$'\n'
 
-hash_of() {
+hash_of()
+{
   local out
   if command -v sha256sum >/dev/null 2>&1
   then
@@ -59,28 +60,33 @@ hash_of() {
 
 # --- assertions ------------------------------------------------------------
 
-begin() {
+begin()
+{
   name="$1"
   printf '\n# %s\n' "${name}"
 }
-pass() {
+pass()
+{
   passed=$((passed + 1))
   printf 'ok   %s\n' "$1"
 }
-flunk() {
+flunk()
+{
   failed=$((failed + 1))
   printf 'FAIL %s: %s\n' "${name}" "$1"
   printf '     exit %s\n' "${code}"
   printf '%s\n' "${out}" | tail -n 15 | sed 's/^/     stdout: /'
   printf '%s\n' "${err}" | tail -n 15 | sed 's/^/     stderr: /'
 }
-check() { # check <what> <command...>
+check()
+{ # check <what> <command...>
   local what="$1"
   shift
   if "$@"; then pass "${what}"; else flunk "${what}"; fi
 }
 is_code() { [[ ${code} == "$1" ]]; }
-has() {
+has()
+{
   case "$1" in *"$2"*) return 0 ;; esac
   return 1
 }
@@ -95,7 +101,8 @@ count_is() { [[ "$(calls "$1")" == "$2" ]]; }
 
 # --- the rig -----------------------------------------------------------------
 
-formula_text() { # <name> <version> <asset id> <sha256>
+formula_text()
+{ # <name> <version> <asset id> <sha256>
   local cls
   cls="$(perl -e 'print ucfirst($ARGV[0])' "$1")"
   printf '%s\n' \
@@ -141,7 +148,8 @@ formula_text() { # <name> <version> <asset id> <sha256>
   printf '%s\n' 'end'
 }
 
-cask_text() { # <version> <asset id> <sha256>
+cask_text()
+{ # <version> <asset id> <sha256>
   printf '%s\n' \
     '# frozen_string_literal: true' \
     '' \
@@ -158,7 +166,8 @@ cask_text() { # <version> <asset id> <sha256>
     'end'
 }
 
-pkgcask_text() { # <version> <asset id> <sha256>: a cask whose asset is a .pkg, as idavoll's
+pkgcask_text()
+{ # <version> <asset id> <sha256>: a cask whose asset is a .pkg, as idavoll's
   printf '%s\n' \
     '# frozen_string_literal: true' \
     '' \
@@ -175,7 +184,8 @@ pkgcask_text() { # <version> <asset id> <sha256>: a cask whose asset is a .pkg, 
     'end'
 }
 
-write_stub() {
+write_stub()
+{
   cat >"$1" <<'STUB'
 #!/usr/bin/env bash
 # gh, as far as mirror.sh uses it. GetEvinced releases live in $FAKE_GH/releases.json;
@@ -318,7 +328,8 @@ STUB
 # git, with one twist: while $FAKE_GH/race_pushes counts down, a push first lands
 # another commit on the remote's main (an Evinced release pushing aac), so the
 # mirror's push loses the race as it would on GitHub.
-write_git_shim() {
+write_git_shim()
+{
   cat >"$1" <<'SHIM'
 #!/usr/bin/env bash
 n="$(cat "$FAKE_GH/race_pushes" 2>/dev/null || echo 0)"
@@ -344,7 +355,8 @@ SHIM
 # A fresh rig in $R: the source tap (demo, libdemo, democask, and kept, whose copy
 # GetEvinced already holds), the GetEvinced remote with aac and evinced, and the
 # gh stub with the fixture assets.
-rig() {
+rig()
+{
   rigs=$((rigs + 1))
   R="${work}/rig${rigs}"
   mkdir -p "${R}/src/scripts" "${R}/src/Formula" "${R}/src/Casks" "${R}/bin" "${R}/gh/src" "${R}/tmp"
@@ -387,20 +399,23 @@ rig() {
   EVINCED_SHA="$(tgt rev-parse main:Formula/evinced.rb)"
 }
 
-source_asset() { # <repo> <id> <bytes> [asset name]: a zip of bin/<repo> holding <bytes>
+source_asset()
+{ # <repo> <id> <bytes> [asset name]: a zip of bin/<repo> holding <bytes>
   rm -rf "${R}/stage"
   stage_file "bin/$1" "$3"
   served_asset "$1" "$2" "${4:-$1-$2.zip}"
 }
 # Writes $R/stage/<path>, one line per argument after it: the tree of an archive.
-stage_file() { # <path> <line>...
+stage_file()
+{ # <path> <line>...
   local path="$1"
   shift
   mkdir -p "${R}/stage/${path%/*}"
   printf '%s\n' "$@" >"${R}/stage/${path}"
 }
 # Packs $R/stage into <archive>, as a .tar.gz, a .pkg or a .zip by <name>.
-pack() { # <archive> <name>
+pack()
+{ # <archive> <name>
   rm -f "$1"
   case "$2" in
     *.tar.gz) tar -czf "$1" -C "${R}/stage" . ;;
@@ -417,31 +432,38 @@ pack() { # <archive> <name>
   esac
 }
 # Serves $R/stage, packed, as source asset <id> of 21StarkCom/<repo>.
-served_asset() { # <repo> <id> <asset name>
+served_asset()
+{ # <repo> <id> <asset name>
   mkdir -p "${R}/gh/src/21StarkCom_$1"
   pack "${R}/gh/src/21StarkCom_$1/$2.bin" "$3"
   printf '%s' "$3" >"${R}/gh/src/21StarkCom_$1/$2.name"
 }
 asset_sha() { hash_of "${R}/gh/src/21StarkCom_$1/$2.bin"; }
-set_formula() { # <name> <version> <asset id> [sha256]
+set_formula()
+{ # <name> <version> <asset id> [sha256]
   formula_text "$1" "$2" "$3" "${4:-$(asset_sha "$1" "$3")}" >"${R}/src/Formula/$1.rb"
 }
-set_cask() { # <version> <asset id> [sha256]
+set_cask()
+{ # <version> <asset id> [sha256]
   cask_text "$1" "$2" "${3:-$(asset_sha democask "$2")}" >"${R}/src/Casks/democask.rb"
 }
-set_pkgcask() { # <version> <asset id>: Casks/i/pkgcask.rb, as idavoll's is in Casks/i/
+set_pkgcask()
+{ # <version> <asset id>: Casks/i/pkgcask.rb, as idavoll's is in Casks/i/
   mkdir -p "${R}/src/Casks/i"
   pkgcask_text "$1" "$2" "$(asset_sha pkgcask "$2")" >"${R}/src/Casks/i/pkgcask.rb"
 }
 # Commits the source tap and makes that commit origin/main, as a fetched checkout has it.
-commit_src() {
+commit_src()
+{
   git -C "${R}/src" add -A && git -C "${R}/src" commit -qm change &&
     git -C "${R}/src" update-ref refs/remotes/origin/main HEAD
 }
-push_seed() { # <message>: commits the seed checkout and pushes it to the remote's main
+push_seed()
+{ # <message>: commits the seed checkout and pushes it to the remote's main
   git -C "${R}/seed" add -A && git -C "${R}/seed" commit -qm "$1" && git -C "${R}/seed" push -q "${R}/target.git" HEAD:main
 }
-seed_release() { # <entry> <version> <sha256> <asset id> <asset name> <draft> <state> [updated_at]
+seed_release()
+{ # <entry> <version> <sha256> <asset id> <asset name> <draft> <state> [updated_at]
   local id
   id="$(cat "${R}/gh/next_id")"
   echo $((id + 1)) >"${R}/gh/next_id"
@@ -451,14 +473,16 @@ seed_release() { # <entry> <version> <sha256> <asset id> <asset name> <draft> <s
     "${R}/gh/releases.json" >"${R}/gh/releases.new" && mv "${R}/gh/releases.new" "${R}/gh/releases.json"
 }
 
-run_check() { # [--check args]: mirror.sh --check, with no token
+run_check()
+{ # [--check args]: mirror.sh --check, with no token
   out="$(cd "${R}" && env -u MIRROR_SOURCE_TOKEN -u MIRROR_TARGET_TOKEN TMPDIR="${R}/tmp" \
     "${sut_bash}" "${R}/src/scripts/mirror.sh" --check "$@" 2>"${R}/stderr")"
   code=$?
   err="$(cat "${R}/stderr")"
 }
 
-run_mirror() { # [mirror.sh args]; FAKE_* and MIRROR_KEEP_TMP from the caller's environment
+run_mirror()
+{ # [mirror.sh args]; FAKE_* and MIRROR_KEEP_TMP from the caller's environment
   : >"${R}/gh/log"
   : >"${R}/output"
   out="$(cd "${R}" && env PATH="${R}/bin:${PATH}" REAL_GIT="${REAL_GIT}" FAKE_REMOTE="${R}/target.git" \
@@ -477,13 +501,15 @@ tgt_has() { tgt cat-file -e "${2:-main}:$1" 2>/dev/null; }
 tgt_lacks() { ! tgt_has "$@"; }
 head_of() { tgt rev-parse main 2>/dev/null; }
 head_is() { [[ "$(head_of)" == "$1" ]]; }
-aac_same() {
+aac_same()
+{
   [[ "$(tgt rev-parse "${1:-main}:Formula/aac.rb")" == "${AAC_SHA}" &&
     "$(tgt rev-parse "${1:-main}:Formula/evinced.rb")" == "${EVINCED_SHA}" ]]
 }
 readme_has() { tgt_file README.md | grep -qF -- "$1"; }
 readme_lacks() { ! readme_has "$1"; }
-copy_id() { # <path in target> → the asset id its url names
+copy_id()
+{ # <path in target> → the asset id its url names
   tgt_file "$1" | sed -nE 's#.*repos/GetEvinced/homebrew-tap/releases/assets/([0-9]+)".*#\1#p'
 }
 rels() { jq "$@" "${R}/gh/releases.json"; }
@@ -492,23 +518,27 @@ release_absent() { ! release_exists "$1"; }
 releases_with_tag() { [[ "$(rels --arg t "$1" '[.[] | select(.tag_name == $t)] | length')" == "$2" ]]; }
 no_drafts() { rels -e 'all(.[]; .draft == false)' >/dev/null; }
 is_draft() { rels -e --arg t "$1" 'any(.[]; .tag_name == $t and .draft)' >/dev/null; }
-asset_named() { # <tag> <name> <state>
+asset_named()
+{ # <tag> <name> <state>
   rels -e --arg t "$1" --arg n "$2" --arg s "$3" \
     'any(.[] | select(.tag_name == $t) | .assets[]; .name == $n and .state == $s)' >/dev/null
 }
 asset_exists() { rels -e --argjson id "$1" 'any(.[].assets[]; .id == $id)' >/dev/null; }
-copy_points_at_uploaded() { # <path in target>
+copy_points_at_uploaded()
+{ # <path in target>
   local id
   id="$(copy_id "$1")"
   [[ -n ${id} ]] && rels -e --argjson id "${id}" 'any(.[].assets[]; .id == $id and .state == "uploaded")' >/dev/null
 }
-digest_is() { # <path in target> <tag> <sha256>
+digest_is()
+{ # <path in target> <tag> <sha256>
   local id
   id="$(copy_id "$1")"
   [[ -n ${id} ]] && rels -e --arg t "$2" --argjson id "${id}" --arg d "sha256:$3" \
     'any(.[] | select(.tag_name == $t) | .assets[]; .id == $id and .digest == $d)' >/dev/null
 }
-expected_copy() { # <source path> <asset id>: the copy, by sed, apart from mirror.sh's perl
+expected_copy()
+{ # <source path> <asset id>: the copy, by sed, apart from mirror.sh's perl
   sed -n '1p' "$1"
   printf '\n%s\n\n' "${MARKER}"
   sed '1,2d' "$1" | sed -E \
@@ -518,7 +548,8 @@ expected_copy() { # <source path> <asset id>: the copy, by sed, apart from mirro
     -e 's#21starkcom/tap([^A-Za-z0-9_]|$)#getevinced/tap\1#g' \
     -e 's#read access to 21StarkCom private repos#read access to GetEvinced private repos#g'
 }
-copy_is_expected() { # <rel path> <asset id>
+copy_is_expected()
+{ # <rel path> <asset id>
   diff <(expected_copy "${R}/src/$1" "$2") <(tgt_file "$1") >"${R}/copy.diff"
 }
 copy_has() { tgt_file "$1" | grep -qF -- "$2"; }
@@ -526,7 +557,8 @@ no_21stark_tap() { ! tgt grep -qiE '21starkcom/tap([^a-z0-9_]|$)' main -- Formul
 line3_is_marker() { [[ "$(tgt_file Formula/demo.rb | sed -n 3p)" == "${MARKER}" ]]; }
 changed_files_are() { [[ "$(tgt diff --name-only main~1 main | tr '\n' ' ')" == "$1" ]]; }
 output_line() { grep -qxF -- "$1" "${R}/output"; }
-output_lists() { # <key> <entry>
+output_lists()
+{ # <key> <entry>
   local v
   v="$(grep -E "^$1=" "${R}/output")"
   v=" ${v#*=} "
@@ -675,7 +707,8 @@ check "copies neither" bash -c '! git --git-dir="$1" cat-file -e main:Formula/de
 check "the others are pushed" tgt_has Formula/demo.rb
 
 # A rig whose tap also holds pkgcask: a cask in Casks/i/ whose asset is a .pkg.
-pkg_rig() {
+pkg_rig()
+{
   rig
   rm -rf "${R}/stage"
   stage_file Applications/Pkgcask.app/Contents/Resources/app.asar "console.log('pkgcask 1.0.0')"
@@ -919,7 +952,8 @@ check "says what it would push" out_has "dry run: would commit and push"
 # A minified line: 320 bytes, over mirror.sh's MINIFIED_LINE_BYTES.
 MIN="$(printf 'let a=1;%.0s' {1..40})"
 # bundled names bin/bundled.ts, lib/run.mts and src/data.tsx under libexec.
-bundled_rig() {
+bundled_rig()
+{
   rig
   formula_text bundled 1.0.0 601 "$(printf '%064d' 6)" >"${R}/src/Formula/bundled.rb"
   rm -rf "${R}/stage"
@@ -948,7 +982,8 @@ pack "${R}/clean.tar.gz" clean.tar.gz
 run_check bundled "${R}/clean.tar.gz"
 check "a .tar.gz: exit 0" is_code 0
 # bump.sh reads an archive in memory with source-check.pl --archive: no unpack.
-archive_check() { # <archive>
+archive_check()
+{ # <archive>
   out="$(perl "${R}/src/scripts/source-check.pl" --entry "${R}/src/Formula/bundled.rb" --archive "$1" 2>"${R}/stderr")"
   code=$?
   err="$(cat "${R}/stderr")"
@@ -966,7 +1001,8 @@ check "--archive, no archive: says so" err_has "is neither a .zip, a .tar.gz nor
 
 # Runs the check of bundled on an archive of a minified bin/bundled.ts and one
 # more file, <path> with each <line>; asserts that it refuses that file.
-refuses() { # <what> <archive name> <path> <reason> <line>...
+refuses()
+{ # <what> <archive name> <path> <reason> <line>...
   local what="$1" archive="$2" path="$3" why="$4"
   shift 4
   rm -rf "${R}/stage"
@@ -1108,10 +1144,12 @@ check "the others are pushed" tgt_has Formula/libdemo.rb
 check "names the failed entry" err_has "FAILED demo"
 
 # The rename files (spec D13).
-renames_are() { # <file> <compact JSON, keys sorted>
+renames_are()
+{ # <file> <compact JSON, keys sorted>
   [[ "$(tgt_file "$1" | jq -cS .)" == "$2" ]]
 }
-set_renames() { # <file> <JSON>: the source tap's rename file
+set_renames()
+{ # <file> <JSON>: the source tap's rename file
   printf '%s\n' "$2" >"${R}/src/$1"
 }
 last_message_has_line() { tgt log -1 --format=%B main | grep -qxF -- "$1"; }
@@ -1270,7 +1308,8 @@ check "--target is no flag now: exit 2" is_code 2
 readme_line1_is() { [[ "$(tgt_file README.md | sed -n 1p)" == "$1" ]]; }
 # A public entry, as bump.sh keeps one: its url is a public release of this tap,
 # and a comment names its source repo. <name> <version> <sha256>
-pub_text() {
+pub_text()
+{
   printf '%s\n' \
     '# frozen_string_literal: true' \
     '' \

@@ -57,7 +57,8 @@ declare -A kind=() rel=() src_repo=() src_id=() ver=() sha=() new_id=() failed=(
 tmp="" clone="" src_root="" src_rev="" created_branch=false auth_header=""
 changed="" pushed=false rejected=false attempt=0
 
-usage() {
+usage()
+{
   cat <<'EOF'
 Usage: scripts/mirror.sh [--dry-run] [--branch <name>] [--only <entry>]...
        scripts/mirror.sh --check <entry> <archive>
@@ -138,11 +139,13 @@ EOF
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'mirror.sh: %s\n' "$*" >&2; }
-die() {
+die()
+{
   warn "$*"
   exit 1
 }
-usage_error() {
+usage_error()
+{
   warn "$*"
   echo "Run scripts/mirror.sh --help for usage." >&2
   exit 2
@@ -150,7 +153,8 @@ usage_error() {
 # MIRROR_KEEP_TMP=1 keeps the work directory, for scripts/test-mirror.sh to search.
 cleanup() { [[ -z ${tmp} || -n ${MIRROR_KEEP_TMP:-} ]] || rm -rf "${tmp}"; }
 
-hash_of() {
+hash_of()
+{
   local out
   if command -v sha256sum >/dev/null 2>&1
   then
@@ -166,23 +170,27 @@ src_gh() { GH_TOKEN="${MIRROR_SOURCE_TOKEN}" gh "$@"; }
 dst_gh() { GH_TOKEN="${MIRROR_TARGET_TOKEN}" gh "$@"; }
 # git toward the target: the token rides an http.extraheader in the environment,
 # so it never lands in .git/config, a URL or an argument.
-tgit() {
+tgit()
+{
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
     GIT_CONFIG_VALUE_0="${auth_header}" GIT_TERMINAL_PROMPT=0 git "$@"
 }
-cgit() {
+cgit()
+{
   local -a who=()
   [[ -z ${MIRROR_GIT_NAME:-} ]] || who+=(-c "user.name=${MIRROR_GIT_NAME}")
   [[ -z ${MIRROR_GIT_EMAIL:-} ]] || who+=(-c "user.email=${MIRROR_GIT_EMAIL}")
   tgit -C "${clone}" "${who[@]}" "$@"
 }
 
-fail_entry() { # <entry> <reason>
+fail_entry()
+{ # <entry> <reason>
   failed[$1]="$2"
   warn "$1: $2"
 }
 
-parse_args() {
+parse_args()
+{
   local others=0
   while (($# > 0))
   do
@@ -221,7 +229,8 @@ parse_args() {
 }
 
 # The copy is of what this checkout holds, so it must hold what main holds.
-check_source() {
+check_source()
+{
   local dirty head main
   ${dry_run} && return 0
   # shellcheck disable=SC2086 # RENAME_FILES is a list of plain names
@@ -239,7 +248,8 @@ check_source() {
 # Reads every Formula/ and Casks/ entry of this checkout into the arrays. Homebrew
 # reads Casks/**/*.rb; idavoll's cask is in Casks/i/, which idavoll's own installer
 # does not read, so the copy keeps that path too.
-read_entries() {
+read_entries()
+{
   local f name line first n_url n_ver n_sha e q
   for e in ${EXCLUDED}; do excluded[${e}]=1; done
   for f in "${src_root}"/Formula/*.rb "${src_root}"/Casks/*.rb "${src_root}"/Casks/*/*.rb
@@ -354,7 +364,8 @@ active() { selected "$1" && [[ -z ${failed[$1]:-} ]]; }
 # that the table of contents gives twice, and idavoll's .pkg gives each name twice
 # (PayloadPayload). A member whose name ends in Payload must unpack: a Payload
 # left as one file would pass unread. Says why on stderr and returns 1 when it cannot.
-unpack_pkg() { # <pkg> <dir> <list>
+unpack_pkg()
+{ # <pkg> <dir> <list>
   local m n=0
   # Only the bytes count. Ubuntu's bsdtar cannot write the macOS extended
   # attributes of idavoll's members (com.apple.provenance) and fails on them.
@@ -404,7 +415,8 @@ unpack_pkg() { # <pkg> <dir> <list>
 # The source check (spec D12): unpacks archive $2 of entry $1, whose file is $3,
 # and fails the entry when a file in it is source (usage names the rules).
 # Returns 1 when it fails the entry.
-scan_asset() { # <entry> <archive> <entry file>
+scan_asset()
+{ # <entry> <archive> <entry file>
   local name="$1" archive="$2" dir="${tmp}/scan" n first rc=0
   rm -rf "${dir}"
   mkdir -p "${dir}"
@@ -448,7 +460,8 @@ scan_asset() { # <entry> <archive> <entry file>
 }
 
 # --check: the source check of one entry on a local archive, with no token.
-check_archive() {
+check_archive()
+{
   local f tool
   local -a files=("${src_root}/Formula/${check_entry}.rb" "${src_root}/Casks/${check_entry}.rb"
     "${src_root}"/Casks/*/"${check_entry}.rb") found=()
@@ -472,7 +485,8 @@ check_archive() {
 }
 
 # Clones the target branch into $clone, from main when the branch is new.
-clone_target() {
+clone_target()
+{
   local rc=0
   rm -rf "${clone}"
   tgit ls-remote --exit-code --heads "${TARGET_URL}" "refs/heads/${branch}" >/dev/null 2>&1 || rc=$?
@@ -496,7 +510,8 @@ marked() { [[ -f $1 ]] && grep -qxF -- "${MARKER}" "$1"; }
 
 # True when file $1 holds one JSON object whose keys and values are entry names.
 # jq's $ also matches before a last newline, so a name must not end in one.
-renames_ok() {
+renames_ok()
+{
   jq -se --arg re "${ENTRY_RE}" '
     def name: type == "string" and test($re) and (endswith("\n") | not);
     length == 1 and (.[0] | type == "object" and all(to_entries[]; (.key | name) and (.value | name)))' \
@@ -504,7 +519,8 @@ renames_ok() {
 }
 
 # Fails each entry whose file in the target exists without the marker line.
-check_clashes() {
+check_clashes()
+{
   local name
   for name in "${names[@]}"
   do
@@ -516,7 +532,8 @@ check_clashes() {
   done
 }
 
-list_releases() {
+list_releases()
+{
   dst_gh api --paginate "repos/${TARGET_REPO}/releases?per_page=100" >"${tmp}/releases.json" ||
     die "cannot list the releases of ${TARGET_REPO}"
   jq -c '.[] | {id, tag: .tag_name, draft, assets: [.assets[] | {id, name, state, digest, updated_at}]}' \
@@ -526,7 +543,8 @@ list_releases() {
 # Sets $release to the one release tagged $1, as a JSON line, or to "" when none
 # has the tag. Returns 1 when more than one has it: an upload by tag could then
 # land in another release than the one read back.
-find_release() {
+find_release()
+{
   local n
   n="$(jq -s --arg t "$1" '[.[] | select(.tag == $t)] | length' "${tmp}/releases.jsonl")"
   ((n <= 1)) || return 1
@@ -539,7 +557,8 @@ find_release() {
   return 0
 }
 
-publish_release() { # <entry> <release id> <tag>
+publish_release()
+{ # <entry> <release id> <tag>
   dst_gh api -X PATCH "repos/${TARGET_REPO}/releases/$2" -F draft=false -f make_latest=false >/dev/null || {
     fail_entry "$1" "cannot publish the release $3"
     return 1
@@ -549,7 +568,8 @@ publish_release() { # <entry> <release id> <tag>
 # Sets new_id[$1] to an asset of the target with the entry's
 # bytes: an uploaded copy found by its digest, or one this run uploads. Fails the
 # entry on any error.
-ensure_asset() {
+ensure_asset()
+{
   local name="$1" tag release="" rjson rid draft found sname file got uname taken asset state digest busy body
   tag="${name}-v${ver[${name}]}"
   find_release "${tag}" || {
@@ -684,7 +704,8 @@ ensure_asset() {
 # A public entry's url names a public release of this tap, so its copy keeps it.
 # No line of the perl starts with `if`: brew style's layout pass misreads one in a
 # string, and re-indents the shell code after it.
-write_copy() {
+write_copy()
+{
   local name="$1" out
   out="$(TARGET_REPO="${TARGET_REPO}" NEWID="${new_id[${name}]:-0}" MARKER="${MARKER}" FROZEN="${FROZEN}" perl -0777 -ne '
     my $first = "$ENV{FROZEN}\n";
@@ -712,7 +733,8 @@ write_copy() {
 
 # Deletes each marked file of the target whose entry left this tap, moved (between
 # Formula/ and Casks/, or into or out of a Casks/ subfolder), or is excluded.
-remove_departed() {
+remove_departed()
+{
   local f name path why
   for f in "${clone}"/Formula/*.rb "${clone}"/Casks/*.rb "${clone}"/Casks/*/*.rb
   do
@@ -743,7 +765,8 @@ remove_departed() {
 # failed and has no copy in the clone waits, so no old name moves to nothing.
 # Writes no file that would hold no pair, and leaves a file whose pairs do not
 # change as it is.
-write_renames() {
+write_renames()
+{
   local file dst base merged pairs new
   local -a held
   for file in ${RENAME_FILES}
@@ -791,7 +814,8 @@ write_renames() {
 }
 
 # Rewrites the README block from the marked files in the clone.
-write_readme() {
+write_readme()
+{
   local block f name k v home src line sep="" has_block=false
   block="${BEGIN_MARK}
 ## Mirrored from 21StarkCom/homebrew-tap
@@ -854,7 +878,8 @@ that also taps \`21StarkCom/tap\` must use full names in every \`brew\` command,
 # Writes every copy, deletes departed files and the README block; commits and
 # pushes. Sets rejected=true when the push lost a race. main runs it as a plain
 # command, so set -e holds inside it.
-write_and_push() {
+write_and_push()
+{
   local name path head
   local -a was_formulae=("${changed_formulae[@]}") was_casks=("${changed_casks[@]}")
   attempt=$((attempt + 1))
@@ -934,7 +959,8 @@ write_and_push() {
   fi
 }
 
-main() {
+main()
+{
   parse_args "$@"
   src_root="$(CDPATH='' cd -- "${BASH_SOURCE[0]%/*}/.." && pwd -P)"
   if [[ -n ${check_entry} ]]

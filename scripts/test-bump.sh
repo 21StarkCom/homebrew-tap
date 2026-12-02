@@ -49,7 +49,8 @@ ZERO=0000000000000000000000000000000000000000000000000000000000000000
 passed=0 failed=0 rigs=0 name="" code=0 out="" err=""
 NL=$'\n'
 
-hash_of() {
+hash_of()
+{
   local out
   if command -v sha256sum >/dev/null 2>&1
   then
@@ -62,28 +63,33 @@ hash_of() {
 
 # --- assertions ------------------------------------------------------------
 
-begin() {
+begin()
+{
   name="$1"
   printf '\n# %s\n' "${name}"
 }
-pass() {
+pass()
+{
   passed=$((passed + 1))
   printf 'ok   %s\n' "$1"
 }
-flunk() {
+flunk()
+{
   failed=$((failed + 1))
   printf 'FAIL %s: %s\n' "${name}" "$1"
   printf '     exit %s\n     stdout: %s\n' "${code}" "${out}"
   printf '%s\n' "${err}" | sed 's/^/     stderr: /' | tail -n 25
 }
-check() { # check <what> <command...>
+check()
+{ # check <what> <command...>
   local what="$1"
   shift
   if "$@"; then pass "${what}"; else flunk "${what}"; fi
 }
 is_code() { [[ "${code}" = "$1" ]]; }
 stdout_is() { [[ "${out}" = "$1" ]]; }
-has() {
+has()
+{
   case "$1" in *"$2"*) return 0 ;; esac
   return 1
 }
@@ -95,7 +101,8 @@ no_gh() { [[ "$(gh_calls "")" = 0 ]]; }
 
 # --- the rig: a bare tap remote, a depth-1 clone, and the gh stub ------------
 
-formula_text() { # <version> <asset id> <sha256>
+formula_text()
+{ # <version> <asset id> <sha256>
   printf '%s\n' \
     'class Demo < Formula' \
     '  desc "Demo"' \
@@ -112,7 +119,8 @@ formula_text() { # <version> <asset id> <sha256>
     'end'
 }
 
-cask_text() { # <version> <asset id> <sha256>
+cask_text()
+{ # <version> <asset id> <sha256>
   printf '%s\n' \
     'cask "democask" do' \
     "  version \"$1\"" \
@@ -124,7 +132,8 @@ cask_text() { # <version> <asset id> <sha256>
     'end'
 }
 
-write_stub() {
+write_stub()
+{
   cat >"$1" <<'STUB'
 #!/usr/bin/env bash
 # gh, as far as bump.sh uses it: release reads and asset downloads from fixtures
@@ -350,7 +359,8 @@ STUB
   chmod +x "$1"
 }
 
-new_rig() {
+new_rig()
+{
   rigs=$((rigs + 1))
   R="${work}/rig${rigs}"
   mkdir -p "${R}/bin" "${R}/gh/api" "${R}/gh/assets" "${R}/gh/prs" "${R}/seed/Formula" "${R}/seed/Casks" "${R}/seed/scripts"
@@ -368,13 +378,15 @@ new_rig() {
 }
 
 # A second, full clone, for pushing what a human or a merge would.
-other_clone() {
+other_clone()
+{
   rm -rf "${R}/other"
   git clone -q "file://${R}/remote.git" "${R}/other"
 }
 
 # Move the rig's clone to origin's current main, as a caller's fresh clone is.
-refresh_clone() {
+refresh_clone()
+{
   rm -rf "${R}/tap"
   git clone -q --depth=1 "file://${R}/remote.git" "${R}/tap"
 }
@@ -383,7 +395,8 @@ refresh_clone() {
 #   [--no-digest] [--bad-sidecar] [--bad-digest] [--bad-size] [--state <s>]
 #   [--also <another asset name>] [--bytes <file>: the asset's bytes]. Sets
 #   $rel_sha to the asset's sha256.
-add_release() {
+add_release()
+{
   local repo="$1" tag="$2" id="$3" asset="$4" sidecar=true digest=true bad_sidecar=false bad_digest=false
   local bad_size=false state=uploaded also="" size assets side bytes=""
   shift 4
@@ -442,7 +455,8 @@ add_release() {
 
 # set_runs "<workflow file> <status> <conclusion>"...: this head's runs, plus an
 # older failed run of each and a failed push run, which the gate must ignore.
-set_runs() { # [--for <sha>] <line>...
+set_runs()
+{ # [--for <sha>] <line>...
   local f="${R}/gh/runs.json" wf status concl id=100 runs='[]'
   if [[ "$1" = --for ]]
   then
@@ -463,7 +477,8 @@ set_runs() { # [--for <sha>] <line>...
 ALL_GREEN=("bump.yml completed success" "formulae.yml completed success" "secret-scan.yml completed success")
 
 # collect <exit code>: sets code, and out (exact) and err from $R/out and $R/err.
-collect() {
+collect()
+{
   code="$1"
   out="$(
     cat "${R}/out"
@@ -475,7 +490,8 @@ collect() {
 
 # bump <args...>: runs the rig clone's bump.sh from outside it, as a caller's
 # `pr="$("$tap/scripts/bump.sh" ...)"` does.
-bump() {
+bump()
+{
   (cd "${R}" && PATH="${R}/bin:${PATH}" FAKE_GH="${R}/gh" FAKE_REMOTE="${R}/remote.git" \
     BUMP_POLL_SECONDS=0 BUMP_POLL_BUDGET="${BUDGET:-5}" "${sut_bash}" "${R}/tap/scripts/bump.sh" "$@") \
     >"${R}/out" 2>"${R}/err"
@@ -484,7 +500,8 @@ bump() {
 
 # bump_bare <args...>: bump.sh with nothing but traps on PATH: any external tool
 # it runs is logged to $work/traps.log and fails.
-bump_bare() {
+bump_bare()
+{
   : >"${work}/traps.log"
   (cd "${R}" && env -i PATH="${work}/traps" TRAP_LOG="${work}/traps.log" "${sut_bash}" "${R}/tap/scripts/bump.sh" "$@") \
     >"${R}/out" 2>"${R}/err"
@@ -504,13 +521,15 @@ pr_field() { cat "${R}/gh/prs/$1/$2" 2>/dev/null; }
 # The line of the last gh call logged whose arguments start with $1, a fixed
 # string (0: none).
 log_line() { awk -v p="$1" 'index($0, p) == 1 { n = NR } END { print n + 0 }' "${R}/gh/log"; }
-clone_on_main() {
+clone_on_main()
+{
   [[ "$(git -C "${R}/tap" symbolic-ref -q HEAD)" = refs/heads/main ]] &&
     [[ -z "$(git -C "${R}/tap" status --porcelain)" ]] &&
     [[ -z "$(git -C "${R}/tap" branch --list 'bump/*')" ]]
 }
 # The bump branch is one commit ahead of main, changing only the three lines.
-bumper_shaped() { # <branch> <version> <asset id> <sha256> [<entry path>]
+bumper_shaped()
+{ # <branch> <version> <asset id> <sha256> [<entry path>]
   local path="${5:-Formula/demo.rb}" changed
   [[ "$(remote rev-list --count "main..$1")" = 1 ]] || return 1
   [[ "$(remote diff --name-only "main...$1")" = "${path}" ]] || return 1
@@ -961,7 +980,8 @@ check "a head that moves to a human's edit is never merged unattended" eval 'is_
 PUB_DL="https://github.com/${TAP}/releases/download"
 # A public entry: its url is a public release of the tap, and a comment names its
 # source repo. <version> <asset name> <sha256>
-pub_text() {
+pub_text()
+{
   printf '%s\n' \
     'class Pubdemo < Formula' \
     '  desc "Pubdemo"' \
@@ -973,7 +993,8 @@ pub_text() {
     'end'
 }
 # Zips its arguments, path=text pairs, into $1 with Perl's core zip module.
-zip_of() { # <zip> <path=text>...
+zip_of()
+{ # <zip> <path=text>...
   local out="$1"
   shift
   perl -MIO::Compress::Zip=zip,\$ZipError -e '
@@ -983,7 +1004,8 @@ zip_of() { # <zip> <path=text>...
     $z->close' "${out}" "$@"
 }
 # A rig whose tap also holds Formula/pubdemo.rb at 1.0.0.
-pub_rig() {
+pub_rig()
+{
   new_rig
   other_clone
   pub_text 1.0.0 pubdemo_1.0.0_darwin_arm64.zip "${ONES}" >"${R}/other/Formula/pubdemo.rb"
@@ -1116,7 +1138,8 @@ check "says the check did not run" stderr_has "the source check of pubdemo_1.1.1
 
 # Packs path=text pairs into a flat .pkg, as pkgbuild makes one: a xar archive of a
 # gzip odc Payload. <pkg> <path=text>...
-pkg_of() {
+pkg_of()
+{
   local out="$1" dir="${work}/pkg" pair path
   shift
   rm -rf "${dir}"
@@ -1183,7 +1206,8 @@ done
 begin "Decision 4: the gate's workflows are exactly the tap's pull_request workflows, unfiltered"
 # Each .yml/.yaml in the directory that triggers on pull_request, and the filters
 # on that trigger which could keep it from running on a bump PR.
-pr_workflows() {
+pr_workflows()
+{
   ruby -ryaml -e '
     Dir[File.join(ARGV[0], "*.{yml,yaml}")].sort.each do |path|
       doc = YAML.safe_load(File.read(path)) || {}
@@ -1204,7 +1228,8 @@ pr_workflows() {
     end' "$1"
 }
 # 0 when the directory's pull_request workflows are GATE_WORKFLOWS, none filtered.
-workflow_set_ok() {
+workflow_set_ok()
+{
   local listing file filters got="" filtered="" want
   listing="$(pr_workflows "$1")" || return 1
   while read -r file filters
