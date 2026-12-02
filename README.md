@@ -434,8 +434,10 @@ The release zip is a `bun build --compile` binary carrying bun's linker-signed *
 signature, not a Developer ID. It is compiled with the release Mac's Homebrew `bun`, whose
 build targets macOS 27.0, so the formula requires macOS 27 (Golden Gate). `muxctl` reaches its
 cmux app over the inherited `CMUX_SOCKET_PATH`, so run it from inside a cmux surface (or
-set the socket env yourself). The formula depends on this tap's [`urd`](#urd) formula, by
-its full name, because muxctl finds a repo's checkout with `urd repos get`.
+set the socket env yourself). The formula does not depend on this tap's [`urd`](#urd) formula:
+muxctl runs `urd repos get` only for `muxctl ticket --repo <name>`, and its caveats name the
+`brew install 21StarkCom/tap/urd` line for that flag. Without `urd`, that flag exits 2 and says to
+install urd or pass `--cwd <path>`; every other verb runs as before.
 
 `muxctl` was `hermod`, from the `hermod` repo (now `mux-control`), up to 0.52.0. Each `muxctl`
 formula also installs `hermod` as a link to `muxctl`, and `formula_renames.json` maps `hermod`
@@ -455,8 +457,8 @@ brew install 21StarkCom/tap/muxctl-linux
 `muxctl-linux` installs the same `muxctl`, cross-compiled by the release Mac with
 `bun build --compile --target=bun-linux-x64`. It is a formula of its own because a
 formula cannot pin a url inside `on_macos`/`on_linux` blocks (`brew style` refuses it),
-as mux-control's ADR 0013 records. The binary is unsigned; Linux has no Gatekeeper. It depends
-on `urd-linux` for the same reason `muxctl` depends on `urd`.
+as mux-control's ADR 0013 records. The binary is unsigned; Linux has no Gatekeeper. Like
+`muxctl`, it does not depend on `urd-linux`, and its caveats name that install line.
 
 ## odinctl
 
@@ -668,7 +670,9 @@ The release zip is a `bun build --compile` binary, Developer-ID signed + notariz
 a `valkyrie-vX.Y.Z` tag of the `idun` repo. It is compiled with the release Mac's Homebrew
 `bun`, whose build targets macOS 27.0, so the formula requires macOS 27 (Golden Gate). A
 checkout of the `idun` repo can instead install a live, repo-tracking wrapper with
-`apps/idun/setup.sh`, which steps aside when this formula is installed.
+`apps/idun/setup.sh`, which steps aside when this formula is installed. The formula depends on
+this tap's [`muxctl`](#muxctl) formula, by its full name: valkyrie runs `muxctl` to open, name
+and read each cmux tab, and the agents it launches run it too.
 
 Name it in full — `brew upgrade 21StarkCom/tap/valkyrie` — since a bare `valkyrie` is also
 homebrew/cask's Valkyrie, a game master app for board games: `brew uninstall valkyrie`
@@ -683,7 +687,8 @@ brew install 21StarkCom/tap/valkyrie-linux
 `valkyrie-linux` installs the same release's Linux x86_64 binary, which
 `scripts/release-darwin.sh valkyrie` cross-compiles beside the macOS one from the
 `valkyrie-vX.Y.Z` tag. It is unsigned, and a formula of its own for the reason `muxctl-linux`
-is (see [muxctl](#muxctl)).
+is (see [muxctl](#muxctl)). It depends on `muxctl-linux`: valkyrie drives tmux itself there, but
+the agents it launches run `muxctl` (`msg`, `rename`, `poison-pill`).
 
 ## atlas (desktop app — cask)
 

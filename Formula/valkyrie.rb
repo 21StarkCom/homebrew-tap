@@ -9,6 +9,10 @@ class Valkyrie < Formula
   version "0.24.0"
   sha256 "4b621d3edae52653daa30851947e02dad28fbb98e9a29a10fd661731138b6522"
 
+  # valkyrie runs `muxctl` to open, name and read each cmux tab, and the agents it launches run it
+  # too. Tap-qualified: a bare name resolves to homebrew/core first, and is ambiguous when another
+  # tap ships a `muxctl`.
+  depends_on "21starkcom/tap/muxctl"
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
 

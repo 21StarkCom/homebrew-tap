@@ -12,6 +12,9 @@ class ValkyrieLinux < Formula
   version "0.24.0"
   sha256 "c9958263ef1dbf219e20c8bf540c0c225afd4d003b6e8aee2f53d035e412ff07"
 
+  # valkyrie drives tmux itself, but the agents it launches run `muxctl` (`msg`, `rename`,
+  # `poison-pill`); muxctl-linux installs that `muxctl`.
+  depends_on "21starkcom/tap/muxctl-linux"
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
 
