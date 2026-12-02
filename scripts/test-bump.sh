@@ -620,6 +620,37 @@ check "no asset with the suffix is refused" eval 'is_code 1 && stderr_has "exact
 add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip --no-sidecar --no-digest
 bump demo v1.2.3 --dry-run
 check "with no sidecar and no digest, the downloaded bytes' hash is pinned" eval 'is_code 0 && stderr_has "+  sha256 \"$rel_sha\""'
+
+begin "--expect-sha256: the build's hash of the asset"
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+cp "${R}/tap/Formula/demo.rb" "${R}/demo.rb.orig"
+bump demo v1.2.3 --no-pr --expect-sha256 "${ONES}"
+check "a wrong hash is refused, and the entry is unchanged" \
+  eval 'is_code 1 && stdout_is "" && stderr_has "hashes to $rel_sha, not --expect-sha256 $ONES" && cmp -s "$R/demo.rb.orig" "$R/tap/Formula/demo.rb"'
+# A swap of the asset and its sidecar: GitHub's digest describes the new bytes,
+# so only the build's hash catches it.
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+build_sha="${rel_sha}"
+printf 'bytes a release writer put in after the build\n' >"${work}/swapped.bin"
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip --bytes "${work}/swapped.bin"
+bump demo v1.2.3 --no-pr --expect-sha256 "${build_sha}"
+check "a swapped asset, with a matching sidecar and digest, is refused" \
+  eval 'is_code 1 && stderr_has "the release asset changed after the build" && cmp -s "$R/demo.rb.orig" "$R/tap/Formula/demo.rb"'
+add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.zip
+bump demo v1.2.3 --expect-sha256 "${rel_sha}" --dry-run
+check "the right hash passes, and the log names it" \
+  eval 'is_code 0 && stderr_has "+  sha256 \"$rel_sha\"" && stderr_has "(matches --expect-sha256)"'
+for bad in "${ONES:0:63}" "$(printf '%s' "${ONES}" | tr 1 A)" "sha256:${ONES}"
+do
+  bump_bare demo v1.2.3 --dry-run --expect-sha256 "${bad}"
+  check "'${bad}' is a usage error before any tool" eval 'is_code 2 && stderr_has "invalid --expect-sha256" && no_tools'
+done
+bump_bare --expect-sha256 help demo v1.2.3
+check "help as --expect-sha256's value is data, not help" eval 'is_code 2 && [ -z "$out" ] && no_tools'
+bump_bare --help
+check "--help names --expect-sha256" has "${out}" "--expect-sha256 <hex>"
+
+begin "I6, I10: the asset suffix"
 add_release 21StarkCom/demo v1.2.3 501 demo_v1.2.3_darwin_arm64.tar.gz
 bump --asset-suffix darwin_arm64.tar.gz --dry-run -- demo v1.2.3
 check "--asset-suffix picks the tarball, with -- before the positionals" eval 'is_code 0 && stderr_has "releases/assets/501\","'
@@ -974,6 +1005,12 @@ check "previews the public url" stderr_has "+  url \"${PUB_DL}/pubdemo-v1.1.0/pu
 check "says what it would publish" stderr_has "would publish pubdemo_1.1.0_darwin_arm64.zip as the release pubdemo-v1.1.0"
 check "runs the source check" stderr_has "checking pubdemo_1.1.0_darwin_arm64.zip for source"
 check "makes no release" eval '[ "$(gh_calls "api -X POST")" = 0 ] && [ "$(gh_calls "api -X PATCH")" = 0 ]'
+
+begin "a public entry: a wrong --expect-sha256 publishes nothing"
+: >"${R}/gh/log"
+bump pubdemo v1.1.0 --ticket STARK-9 --expect-sha256 "${ONES}"
+check "exit 1, and the run names the build's hash" eval 'is_code 1 && stdout_is "" && stderr_has "not --expect-sha256 $ONES"'
+check "makes, uploads and opens nothing" eval '[ "$(gh_calls "api -X")" = 0 ] && [ "$(gh_calls "pr ")" = 0 ] && ! released pubdemo-v1.1.0'
 
 begin "a public entry: a PR run publishes the release, then pins it"
 : >"${R}/gh/log"
