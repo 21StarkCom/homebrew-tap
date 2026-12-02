@@ -6,9 +6,9 @@ class Plume < Formula
   desc "Document toolkit CLIs: xlsx, docx, pdf and pptx read/write drivers"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/plume
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/plume-v0.13.0/plume_v0.13.0_darwin_arm64.tar.gz"
-  version "0.13.0"
-  sha256 "da0757558b7514fed50409df72c7c2a1d8615c1feaa79cfc27505dc810b0ba2c"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/plume-v0.14.0/plume_v0.14.0_darwin_arm64.tar.gz"
+  version "0.14.0"
+  sha256 "8c09e943c546d43a03f0a9c92379eefcd95b9ffa32cf06220d30ab4ecb98625f"
 
   depends_on arch: :arm64
   depends_on :macos
