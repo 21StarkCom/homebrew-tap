@@ -77,13 +77,13 @@ scripts/mirror.sh --dry-run
 - Trap: `brew audit` and `brew fetch` refuse a new entry copied into the clone until `brew trust --formula 21starkcom/tap/<name>` (`--cask` for a cask). `brew install` of the full name trusts it.
 - CI installs and tests no entry. Run `brew reinstall` and `brew test` on a Mac, and on the x86_64 devbox for a `-linux` formula.
 - Keep `test do` version-agnostic: assert `version.to_s` against the tool's own `version` output, never a fixed string.
-- CI fetches only the entries a PR changes. A change of `scripts/` or `formulae.yml`, or `gh workflow run formulae.yml`, fetches all.
+- CI fetches only the entries a PR changes. A change of `scripts/` or `formulae.yml`, or `ghx workflow run formulae.yml`, fetches all.
 - Trap: the fetch catches a gone asset or a mismatched `sha256`, but not a url and checksum of another release. Check the version yourself.
 
 ## PRs
 
 - Pass `--ticket STARK-<n>` to the bumper when a ticket covers the bump: it puts the ticket in the PR title.
-- A bump PR that a ticket covers but that opened unscoped needs a retitle and its `no-ticket` label dropped, in one command (`gh pr edit <n> --title … --remove-label no-ticket`): `ghx pr-merge` reads the live title, and skips its ticket stamp while the label stays.
+- A bump PR that a ticket covers but that opened unscoped needs a retitle and its `no-ticket` label dropped, in one command (`ghx pr edit <n> --title … --remove-label no-ticket`): `ghx pr-merge` reads the live title, and skips its ticket stamp while the label stays.
 - A bump PR is a release bot's PR under the root review rules. Bumpers open it with plain `gh pr create`, so `ghx pr-open`'s checks never ran on it: before you merge, check that its diff changes only the entry's three release lines, and that the url and checksum match the release.
 - The secret scan may flag a formula's public 64-hex checksum as high-entropy. Check it against the downloaded release bytes before you pass `--allow-secret-commit` to `ghx pr-open`.
 
