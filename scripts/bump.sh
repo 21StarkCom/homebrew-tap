@@ -46,7 +46,7 @@ ASSET_NAME_RE='^[A-Za-z0-9._@-]+$'
 VERSION_RE='^[[:space:]]*version[[:space:]]+"([^"]*)"'
 NL=$'\n'
 
-entry="" tag="" version="" ticket="" suffix="darwin_arm64.zip"
+entry="" tag="" version="" ticket="" suffix="darwin_arm64.zip" expect=""
 dry_run=false no_pr=false merge=false npos=0
 tap_root="" rel="" repo="" pinned="" tmp="" restore_ref="" branch=""
 a_id="" a_name="" sha="" pr="" pushed="" public=false pub_tag="" pub_url=""
@@ -71,6 +71,11 @@ The checkout this script sits in is the one it reads and edits: clone the tap
                       The PR is labeled no-ticket exactly when its title names
                       no ticket (see the no-ticket label, below).
   --asset-suffix <s>  the asset to pin (default darwin_arm64.zip)
+  --expect-sha256 <hex>
+                      the sha256 (64 lowercase hex) that the release build
+                      computed for the asset. The run stops before it
+                      publishes or edits anything when the downloaded asset
+                      hashes to anything else.
   --dry-run           print the diff to stderr and change nothing
   --no-pr             edit this checkout's entry, with no commit and no PR
   --merge             open the PR, wait for this tap's checks, and squash-merge
@@ -81,7 +86,10 @@ Flags go before or after the two positionals; `--` ends them.
 The release repo is the one the entry's asset url names. The release must carry
 exactly one asset ending in the suffix. It is downloaded by id and hashed, and
 its <asset>.sha256 sidecar and GitHub's digest, when present, must agree with
-that hash. The entry's version, asset url and sha256 lines must each occur once.
+that hash. A writer of the release can replace the asset and its sidecar, and
+GitHub then digests the new bytes: only --expect-sha256, carried from the build
+job, ties the pin to the bytes the build made. The entry's version, asset url
+and sha256 lines must each occur once.
 
 A public entry (docs/specs/public-tap.md) downloads with no token from a public
 release of this tap: its url is
@@ -285,6 +293,10 @@ resolve_asset() {
   [[ "${got}" = "${size}" ]] || die "downloaded ${got} bytes of ${a_name}, the release lists ${size}"
   sha="$(sha256_of "${tmp}/asset")" || die "could not hash ${a_name}"
   [[ ${sha} =~ ^[0-9a-f]{64}$ ]] || die "could not hash ${a_name} (got '${sha}')"
+  if [[ -n "${expect}" ]] && [[ "${sha}" != "${expect}" ]]
+  then
+    die "the downloaded ${a_name} hashes to ${sha}, not --expect-sha256 ${expect}: the release asset changed after the build"
+  fi
   if [[ -n "${digest}" ]] && [[ "${digest}" != "sha256:${sha}" ]]
   then
     die "GitHub's digest ${digest} does not match the downloaded ${a_name} (sha256 ${sha})"
@@ -298,7 +310,7 @@ resolve_asset() {
     read -r side _ <"${tmp}/sidecar" || true
     [[ "${side}" = "${sha}" ]] || die "${a_name}.sha256 reads '${side}', the downloaded ${a_name} hashes to ${sha}"
   fi
-  say "    ${a_name}  id=${a_id}  sha256=${sha}${s_id:+ (sidecar agrees)}${digest:+ (digest agrees)}"
+  say "    ${a_name}  id=${a_id}  sha256=${sha}${s_id:+ (sidecar agrees)}${digest:+ (digest agrees)}${expect:+ (matches --expect-sha256)}"
 }
 
 # A public entry's asset must pass the source check before it is published: a
@@ -700,7 +712,7 @@ main() {
     fi
     case "${arg}" in
       --) break ;;
-      --ticket | --asset-suffix) skip=true ;;
+      --ticket | --asset-suffix | --expect-sha256) skip=true ;;
       help | -h | --help)
         usage
         exit 0
@@ -721,9 +733,13 @@ main() {
         done
         break
         ;;
-      --ticket | --asset-suffix)
+      --ticket | --asset-suffix | --expect-sha256)
         [[ $# -ge 2 ]] || usage_error "$1 needs a value"
-        if [[ "$1" = --ticket ]]; then ticket="$2"; else suffix="$2"; fi
+        case "$1" in
+          --ticket) ticket="$2" ;;
+          --asset-suffix) suffix="$2" ;;
+          *) expect="$2" ;;
+        esac
         shift
         ;;
       --dry-run) dry_run=true ;;
@@ -741,6 +757,7 @@ main() {
   version="${BASH_REMATCH[2]}"
   [[ -z "${ticket}" ]] || [[ ${ticket} =~ ^STARK-[0-9]+$ ]] || usage_error "invalid --ticket ${ticket}: want STARK-<n>"
   [[ ${suffix} =~ ^[A-Za-z0-9._-]+$ ]] || usage_error "invalid --asset-suffix ${suffix}"
+  [[ -z "${expect}" ]] || [[ ${expect} =~ ^[0-9a-f]{64}$ ]] || usage_error "invalid --expect-sha256 ${expect}: want 64 lowercase hex digits"
   if ${merge} && { ${dry_run} || ${no_pr}; }; then usage_error "--merge opens and merges a PR; it cannot go with --dry-run or --no-pr"; fi
   [[ ${POLL_BUDGET} =~ ^[0-9]+$ && ${POLL_SECONDS} =~ ^[0-9]+$ ]] || usage_error "BUMP_POLL_BUDGET and BUMP_POLL_SECONDS must be whole numbers"
 

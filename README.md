@@ -915,6 +915,11 @@ release of this tap), and `sha256`. Do **not** hand-edit them. The source repo's
 bumper, which reads them back from the published GitHub Release and opens a PR here.
 `scripts/bump.sh --help` is the bumper's reference, and CLAUDE.md says how to run it by hand.
 
+A caller passes `--expect-sha256 <hex>`, the hash its build computed, so the bumper
+refuses an asset that a writer of the release replaced after the build. The sidecar and
+GitHub's digest cannot catch that swap: the writer replaces the sidecar too, and GitHub
+digests the new bytes.
+
 | Entry | Source repo | Release step that calls the bumper | Runs on |
 |---|---|---|---|
 | `agent-seats` | agent-seats | `scripts/release-darwin.sh` | the signing Mac |
