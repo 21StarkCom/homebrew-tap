@@ -8,9 +8,9 @@ class GhxLinux < Formula
   desc "GitHub work CLI: pull requests, CI, Actions runs, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/github-extended
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-linux-v0.40.0/ghx_0.40.0_linux_x64.zip"
-  version "0.40.0"
-  sha256 "703fa41523db221c0ea56dfb21f55c51038e7a30cfa859169c23efd7c8ef1601"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-linux-v0.41.0/ghx_0.41.0_linux_x64.zip"
+  version "0.41.0"
+  sha256 "ade9c83b55da34547140f0f0532868d3d4696ee7fd6df55d0edacfb07902ab6b"
 
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
