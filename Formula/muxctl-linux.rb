@@ -12,14 +12,24 @@ class MuxctlLinux < Formula
   version "0.60.0"
   sha256 "4368e00a74c635d412e56cc3d11a750b790e45322636d03fa4a2e13e231dabe2"
 
-  # muxctl finds a repo's checkout with `urd repos get`; urd-linux installs that `urd`.
-  depends_on "21starkcom/tap/urd-linux"
+  # No `urd-linux` dependency: muxctl runs `urd` only for `ticket --repo <name>`, and says so
+  # in its error when urd is missing. The caveats name the install line.
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
 
   def install
     bin.install "muxctl"
     bin.install_symlink "muxctl" => "hermod"
+  end
+
+  def caveats
+    <<~EOS
+      `muxctl ticket --repo <name>` finds the repo's checkout with `urd`, which this formula
+      does not install. Install it to use that flag (or pass `--cwd <path>` instead):
+        brew install 21StarkCom/tap/urd-linux
+      Run that line also when urd came in as an older muxctl's dependency, so that
+      `brew autoremove` keeps it.
+    EOS
   end
 
   test do

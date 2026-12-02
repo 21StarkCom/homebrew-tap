@@ -10,15 +10,24 @@ class Muxctl < Formula
   version "0.60.0"
   sha256 "e23ae9f7043b9691aacae69d3d03feb284d2ad24cc3c673e71d38a1ee38d3ce4"
 
-  # muxctl finds a repo's checkout with `urd repos get`. Tap-qualified: a bare name resolves
-  # to homebrew/core first, and is ambiguous when another tap ships a `urd`.
-  depends_on "21starkcom/tap/urd"
+  # No `urd` dependency: muxctl runs `urd` only for `ticket --repo <name>`, and says so in its
+  # error when urd is missing. The caveats name the install line.
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
 
   def install
     bin.install "muxctl"
     bin.install_symlink "muxctl" => "hermod"
+  end
+
+  def caveats
+    <<~EOS
+      `muxctl ticket --repo <name>` finds the repo's checkout with `urd`, which this formula
+      does not install. Install it to use that flag (or pass `--cwd <path>` instead):
+        brew install 21StarkCom/tap/urd
+      Run that line also when urd came in as an older muxctl's dependency, so that
+      `brew autoremove` keeps it.
+    EOS
   end
 
   test do
