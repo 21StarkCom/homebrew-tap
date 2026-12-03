@@ -86,8 +86,8 @@ check()
   shift
   if "$@"; then pass "${what}"; else flunk "${what}"; fi
 }
-is_code() { [[ "${code}" = "$1" ]]; }
-stdout_is() { [[ "${out}" = "$1" ]]; }
+is_code() { [[ "${code}" == "$1" ]]; }
+stdout_is() { [[ "${out}" == "$1" ]]; }
 has()
 {
   case "$1" in *"$2"*) return 0 ;; esac
@@ -97,7 +97,7 @@ stderr_has() { has "${err}" "$1"; }
 stderr_lacks() { ! has "${err}" "$1"; }
 # Calls the gh stub logged whose arguments start with $1.
 gh_calls() { grep -c "^$1" "${R}/gh/log" 2>/dev/null || true; }
-no_gh() { [[ "$(gh_calls "")" = 0 ]]; }
+no_gh() { [[ "$(gh_calls "")" == 0 ]]; }
 
 # --- the rig: a bare tap remote, a depth-1 clone, and the gh stub ------------
 
@@ -458,7 +458,7 @@ add_release()
 set_runs()
 { # [--for <sha>] <line>...
   local f="${R}/gh/runs.json" wf status concl id=100 runs='[]'
-  if [[ "$1" = --for ]]
+  if [[ "$1" == --for ]]
   then
     f="${R}/gh/runs.$2.json"
     shift 2
@@ -523,7 +523,7 @@ pr_field() { cat "${R}/gh/prs/$1/$2" 2>/dev/null; }
 log_line() { awk -v p="$1" 'index($0, p) == 1 { n = NR } END { print n + 0 }' "${R}/gh/log"; }
 clone_on_main()
 {
-  [[ "$(git -C "${R}/tap" symbolic-ref -q HEAD)" = refs/heads/main ]] &&
+  [[ "$(git -C "${R}/tap" symbolic-ref -q HEAD)" == refs/heads/main ]] &&
     [[ -z "$(git -C "${R}/tap" status --porcelain)" ]] &&
     [[ -z "$(git -C "${R}/tap" branch --list 'bump/*')" ]]
 }
@@ -531,13 +531,13 @@ clone_on_main()
 bumper_shaped()
 { # <branch> <version> <asset id> <sha256> [<entry path>]
   local path="${5:-Formula/demo.rb}" changed
-  [[ "$(remote rev-list --count "main..$1")" = 1 ]] || return 1
-  [[ "$(remote diff --name-only "main...$1")" = "${path}" ]] || return 1
+  [[ "$(remote rev-list --count "main..$1")" == 1 ]] || return 1
+  [[ "$(remote diff --name-only "main...$1")" == "${path}" ]] || return 1
   changed="$(remote diff -U0 "main...$1" | grep -E '^[-+] ' | grep -c -v -E '^[-+] +(version|url|sha256) ')"
-  [[ "${changed}" = 0 ]] || return 1
-  remote show "$1:${path}" | grep -q "version \"$2\"" &&
-    remote show "$1:${path}" | grep -q "releases/assets/$3\"" &&
-    remote show "$1:${path}" | grep -q "sha256 \"$4\""
+  [[ "${changed}" == 0 ]] || return 1
+  grep -q "version \"$2\"" < <(remote show "$1:${path}") &&
+    grep -q "releases/assets/$3\"" < <(remote show "$1:${path}") &&
+    grep -q "sha256 \"$4\"" < <(remote show "$1:${path}")
 }
 
 # --- tests -------------------------------------------------------------------
@@ -1016,7 +1016,7 @@ pub_rig()
   zip_of "${work}/clean.zip" "pubdemo=binary bytes" "share/readme.txt=hello"
 }
 released() { [[ -f "${R}/gh/api/repos/${TAP}/releases/tags/$1.json" ]]; }
-pinned_line() { grep -qxF "$2" "${R}/tap/$1" || remote show "main:$1" | grep -qxF "$2"; }
+pinned_line() { grep -qxF "$2" "${R}/tap/$1" || grep -qxF "$2" < <(remote show "main:$1"); }
 
 begin "a public entry: --dry-run publishes nothing"
 pub_rig

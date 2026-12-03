@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
-# Signed (Developer ID) + notarized macOS build of ticketctl: a Jira-only ticket
-# CLI built from alfred's Jira code, for Evinced engineers. Its config is
-# config.toml under $XDG_CONFIG_HOME/ticketctl, else ~/.config/ticketctl
-# (`ticketctl config init` writes a template).
+# Signed (Developer ID) + notarized macOS build of ticketctl: one ticket CLI
+# for Jira and ClickUp, built in 21StarkCom/tracker-control from alfred's ticket
+# code, for Evinced engineers. Its config is config.toml under
+# $XDG_CONFIG_HOME/ticketctl, else ~/.config/ticketctl (`ticketctl config init`
+# writes a template).
 class Ticketctl < Formula
-  desc "Jira-only ticket CLI built from alfred's Jira code"
+  desc "Ticket CLI for Jira and ClickUp, built from alfred's ticket code"
   homepage "https://github.com/21StarkCom/homebrew-tap"
-  # Source release repo: 21StarkCom/ticketctl
+  # Source release repo: 21StarkCom/tracker-control
   url "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.102.0/ticketctl_v0.102.0_darwin_arm64.zip"
   version "0.102.0"
   sha256 "c560191bd3d1d40dd6fb797cfc42725ae93978f0022d5ff2e49d94aa908a5a31"

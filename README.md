@@ -69,7 +69,7 @@ and works as before.
 | `sonar` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | ad-hoc | any |
 | `sonar-linux` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | none | none: Linux x86_64 |
 | `stark-statusline` | formula | [idavoll](https://github.com/21StarkCom/idavoll) | `stark-statusline` | Go | ad-hoc | 13 (Ventura) |
-| `ticketctl` | formula | [ticketctl](https://github.com/21StarkCom/ticketctl) | `ticketctl` | Go | Developer ID + notarized | any |
+| `ticketctl` | formula | [tracker-control](https://github.com/21StarkCom/tracker-control) | `ticketctl` | Go | Developer ID + notarized | any |
 | `tyr` | formula | [tyr](https://github.com/21StarkCom/tyr) | `tyr` (frozen at v0.109.0) | Go | Developer ID + notarized | any |
 | `urd` | formula | [urd](https://github.com/21StarkCom/urd) | `urd` | Go | ad-hoc | any |
 | `urd-linux` | formula | [urd](https://github.com/21StarkCom/urd) | `urd` | Go | none | none: Linux x86_64 |
@@ -603,10 +603,11 @@ with Go's bin directory on `PATH`: `install` wires that binary by its absolute p
 
 ## ticketctl
 
-The [`ticketctl`](https://github.com/21StarkCom/ticketctl) CLI: a Jira-only ticket CLI for
-Evinced engineers, built in `21StarkCom/ticketctl` from a copy of alfred's Jira code. It keeps
-alfred's `task` verbs, flags, exit codes and JSON on Jira, with no Slack, mail, ClickUp,
-daemon or MCP server. Evinced engineers install it from the mirror, `GetEvinced/tap`.
+The `ticketctl` CLI: one ticket CLI for Jira and ClickUp, built in
+[`21StarkCom/tracker-control`](https://github.com/21StarkCom/tracker-control) from a copy of
+alfred's ticket code. It keeps alfred's `task` verbs, flags, exit codes and JSON, with no
+Slack, mail, daemon or MCP server. Evinced engineers install it from the mirror,
+`GetEvinced/tap`.
 
 ```sh
 brew install 21StarkCom/tap/ticketctl
@@ -614,8 +615,9 @@ ticketctl config init    # once: write config.toml under $XDG_CONFIG_HOME/ticket
 ```
 
 The zip is the Developer-ID-signed + notarized `ticketctl` binary. It ships in the
-`v*` releases of its own repo, `21StarkCom/ticketctl`, so its version no longer follows alfred's.
-Each write needs `TYR_JIRA_ISSUE_WRITES_ENABLE=1`.
+`v*` releases of its own repo, `21StarkCom/tracker-control`, so its version no longer follows
+alfred's. Each Jira write needs `TYR_JIRA_ISSUE_WRITES_ENABLE=1`, and each ClickUp write
+`TYR_CLICKUP_TASK_WRITES_ENABLE=1`.
 
 ## tyr
 
