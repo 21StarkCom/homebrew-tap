@@ -506,7 +506,7 @@ aac_same()
   [[ "$(tgt rev-parse "${1:-main}:Formula/aac.rb")" == "${AAC_SHA}" &&
     "$(tgt rev-parse "${1:-main}:Formula/evinced.rb")" == "${EVINCED_SHA}" ]]
 }
-readme_has() { tgt_file README.md | grep -qF -- "$1"; }
+readme_has() { grep -qF -- "$1" < <(tgt_file README.md); }
 readme_lacks() { ! readme_has "$1"; }
 copy_id()
 { # <path in target> → the asset id its url names
@@ -552,7 +552,7 @@ copy_is_expected()
 { # <rel path> <asset id>
   diff <(expected_copy "${R}/src/$1" "$2") <(tgt_file "$1") >"${R}/copy.diff"
 }
-copy_has() { tgt_file "$1" | grep -qF -- "$2"; }
+copy_has() { grep -qF -- "$2" < <(tgt_file "$1"); }
 no_21stark_tap() { ! tgt grep -qiE '21starkcom/tap([^a-z0-9_]|$)' main -- Formula Casks; }
 line3_is_marker() { [[ "$(tgt_file Formula/demo.rb | sed -n 3p)" == "${MARKER}" ]]; }
 changed_files_are() { [[ "$(tgt diff --name-only main~1 main | tr '\n' ' ')" == "$1" ]]; }
@@ -565,9 +565,9 @@ output_lists()
   has "${v}" " $2 "
 }
 log_lacks() { ! grep -qE -- "$1" "${R}/gh/log"; }
-writes_use_target_token() { ! grep -E 'api -X (POST|PATCH|DELETE)|release upload' "${R}/gh/log" | grep -qv '^dst '; }
+writes_use_target_token() { ! grep -qv '^dst ' < <(grep -E 'api -X (POST|PATCH|DELETE)|release upload' "${R}/gh/log"); }
 no_secret_in() { ! grep -rqF -e "${SRC_TOKEN}" -e "${DST_TOKEN}" -e "${DST_BASIC}" "$@"; }
-no_secret_in_output() { ! printf '%s\n%s\n' "${out}" "${err}" | grep -qF -e "${SRC_TOKEN}" -e "${DST_TOKEN}" -e "${DST_BASIC}"; }
+no_secret_in_output() { ! grep -qF -e "${SRC_TOKEN}" -e "${DST_TOKEN}" -e "${DST_BASIC}" < <(printf '%s\n%s\n' "${out}" "${err}"); }
 
 # --- tests -------------------------------------------------------------------
 
@@ -1152,7 +1152,7 @@ set_renames()
 { # <file> <JSON>: the source tap's rename file
   printf '%s\n' "$2" >"${R}/src/$1"
 }
-last_message_has_line() { tgt log -1 --format=%B main | grep -qxF -- "$1"; }
+last_message_has_line() { grep -qxF -- "$1" < <(tgt log -1 --format=%B main); }
 target_file_is() { [[ "$(tgt_file "$1")" == "$2" ]]; }
 
 begin "rename files: copied, dropped and kept pairs"

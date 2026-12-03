@@ -9,11 +9,12 @@
 # caller, the Linux release jobs included, has exactly those. The one exception:
 # source-check.pl unpacks a public entry's .pkg asset with bsdtar (idavoll's Mac).
 #
-# brew style (formulae.yml) lints this with every optional shellcheck check. Three
+# brew style (formulae.yml) lints this with every optional shellcheck check. Four
 # are off: single-quoted $names are jq's, not the shell's (SC2016); functions run
-# from conditions return their own status on purpose (SC2310); a case with no
-# match has nothing to do (SC2249).
-# shellcheck disable=SC2016,SC2249,SC2310
+# from conditions return their own status on purpose (SC2310); so do functions
+# run inside $(...), since bash 3.2 has no inherit_errexit (SC2311); a case with
+# no match has nothing to do (SC2249).
+# shellcheck disable=SC2016,SC2249,SC2310,SC2311
 set -euo pipefail
 
 TAP_REPO="21StarkCom/homebrew-tap"
@@ -269,7 +270,7 @@ check_checkout()
     die "could not read origin's main from ${tap_root}"
   remote_main="${remote_main%%[[:space:]]*}"
   head="$(git -C "${tap_root}" rev-parse HEAD)"
-  [[ "${head}" = "${remote_main}" ]] ||
+  [[ "${head}" == "${remote_main}" ]] ||
     die "the tap checkout is at ${head:0:12}, not origin's main ${remote_main:0:12}; check out main and pull"
 }
 
@@ -291,17 +292,17 @@ resolve_asset()
         | map(tostring) | join("\u001f")
       end')" || die "could not read release ${tag} on ${repo}"
   IFS=$'\x1f' read -r kind a_id a_name size state digest s_id s_state s_count _end <<<"${line}"
-  [[ "${kind}" = ok ]] ||
+  [[ "${kind}" == ok ]] ||
     die "${repo} ${tag} must carry exactly one *${suffix} asset, found ${a_id}${a_name:+: ${a_name}}"
   [[ ${a_id} =~ ^[0-9]+$ ]] || die "asset id is not numeric: ${a_id}"
-  [[ "${state}" = uploaded ]] || die "${a_name} is not fully uploaded (state ${state})"
+  [[ "${state}" == uploaded ]] || die "${a_name} is not fully uploaded (state ${state})"
   [[ "${s_count}" -le 1 ]] || die "${repo} ${tag} carries ${s_count} ${a_name}.sha256 sidecars"
 
   say "==> downloading ${a_name} (asset ${a_id})"
   gh api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${a_id}" >"${tmp}/asset" ||
     die "could not download asset ${a_id}"
   got="$(perl -e 'print -s $ARGV[0]' "${tmp}/asset")" || die "could not size ${tmp}/asset"
-  [[ "${got}" = "${size}" ]] || die "downloaded ${got} bytes of ${a_name}, the release lists ${size}"
+  [[ "${got}" == "${size}" ]] || die "downloaded ${got} bytes of ${a_name}, the release lists ${size}"
   sha="$(sha256_of "${tmp}/asset")" || die "could not hash ${a_name}"
   [[ ${sha} =~ ^[0-9a-f]{64}$ ]] || die "could not hash ${a_name} (got '${sha}')"
   if [[ -n "${expect}" ]] && [[ "${sha}" != "${expect}" ]]
@@ -314,12 +315,12 @@ resolve_asset()
   fi
   if [[ -n "${s_id}" ]]
   then
-    [[ "${s_state}" = uploaded ]] || die "${a_name}.sha256 is not fully uploaded (state ${s_state})"
+    [[ "${s_state}" == uploaded ]] || die "${a_name}.sha256 is not fully uploaded (state ${s_state})"
     gh api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${s_id}" >"${tmp}/sidecar" ||
       die "could not download ${a_name}.sha256"
     side=""
     read -r side _ <"${tmp}/sidecar" || true
-    [[ "${side}" = "${sha}" ]] || die "${a_name}.sha256 reads '${side}', the downloaded ${a_name} hashes to ${sha}"
+    [[ "${side}" == "${sha}" ]] || die "${a_name}.sha256 reads '${side}', the downloaded ${a_name} hashes to ${sha}"
   fi
   say "    ${a_name}  id=${a_id}  sha256=${sha}${s_id:+ (sidecar agrees)}${digest:+ (digest agrees)}${expect:+ (matches --expect-sha256)}"
 }
@@ -360,7 +361,7 @@ publish_asset()
   fi
   if [[ -n "${p_id}" ]]
   then
-    [[ "${p_state}" = uploaded ]] ||
+    [[ "${p_state}" == uploaded ]] ||
       die "release ${pub_tag} of ${TAP_REPO} holds ${a_name} in state ${p_state}: delete that asset, and run again"
     if [[ -z "${p_digest}" ]]
     then
@@ -369,7 +370,7 @@ publish_asset()
       got="$(sha256_of "${tmp}/published")" || die "could not hash ${a_name} of release ${pub_tag}"
       p_digest="sha256:${got}"
     fi
-    [[ "${p_digest}" = "sha256:${sha}" ]] ||
+    [[ "${p_digest}" == "sha256:${sha}" ]] ||
       die "release ${pub_tag} of ${TAP_REPO} already holds other bytes as ${a_name} (${p_digest}, not sha256:${sha}); a public asset is never replaced"
     say "==> release ${pub_tag} already holds ${a_name}; reusing it"
     return 0
@@ -391,8 +392,8 @@ publish_asset()
     die "could not upload ${a_name} to release ${pub_tag}"
   IFS=$'\x1f' read -r p_id p_state p_digest p_name _end <<<"${up}"
   # GitHub renames an asset whose name holds special characters: the pinned url would 404.
-  [[ "${p_name}" = "${a_name}" ]] || die "GitHub stored the upload of ${a_name} to ${pub_tag} as '${p_name}'"
-  [[ "${p_state}" = uploaded ]] || die "the upload of ${a_name} to ${pub_tag} reads back as state '${p_state}'"
+  [[ "${p_name}" == "${a_name}" ]] || die "GitHub stored the upload of ${a_name} to ${pub_tag} as '${p_name}'"
+  [[ "${p_state}" == uploaded ]] || die "the upload of ${a_name} to ${pub_tag} reads back as state '${p_state}'"
   if [[ -z "${p_digest}" ]]
   then
     gh api -H 'Accept: application/octet-stream' "repos/${TAP_REPO}/releases/assets/${p_id}" >"${tmp}/published" ||
@@ -400,7 +401,7 @@ publish_asset()
     got="$(sha256_of "${tmp}/published")" || die "could not hash the upload of ${a_name}"
     p_digest="sha256:${got}"
   fi
-  [[ "${p_digest}" = "sha256:${sha}" ]] ||
+  [[ "${p_digest}" == "sha256:${sha}" ]] ||
     die "the upload of ${a_name} to ${pub_tag} reads back as ${p_digest}, not sha256:${sha}"
   if ${draft}
   then
@@ -507,7 +508,7 @@ publish_pr()
   git -C "${tap_root}" commit -q -m "${title} (asset ${a_id})" >&2 || die "could not commit ${rel}"
   pushed="$(git -C "${tap_root}" rev-parse HEAD)" || die "could not read the bump commit"
   tree="$(git -C "${tap_root}" rev-parse 'HEAD^{tree}')" || die "could not read the bump commit's tree"
-  if [[ -n "${tip}" ]] && [[ "${tip_tree}" = "${tree}" ]]
+  if [[ -n "${tip}" ]] && [[ "${tip_tree}" == "${tree}" ]]
   then
     say "==> ${branch} already carries this bump; reusing it as it stands"
     pushed="${tip}"
@@ -559,16 +560,16 @@ sync_no_ticket()
 {
   local pr="$1" final_title="$2" marked="$3" want=false
   ticket_titled "${final_title}" || want=true
-  if [[ "${want}" = true ]] && [[ "${marked}" != true ]]
+  if [[ "${want}" == true ]] && [[ "${marked}" != true ]]
   then
     gh pr edit "${pr}" -R "${TAP_REPO}" --add-label "${NO_TICKET_LABEL}" >&2 ||
       say "bump.sh: warning: could not label PR #${pr} ${NO_TICKET_LABEL}; before any ghx pr-merge, run: gh pr edit ${pr} -R ${TAP_REPO} --add-label ${NO_TICKET_LABEL}"
-  elif [[ "${want}" != true ]] && [[ "${marked}" = true ]]
+  elif [[ "${want}" != true ]] && [[ "${marked}" == true ]]
   then
     gh pr edit "${pr}" -R "${TAP_REPO}" --remove-label "${NO_TICKET_LABEL}" >&2 ||
       say "bump.sh: warning: could not remove ${NO_TICKET_LABEL} from PR #${pr}, whose title names a ticket; before any ghx pr-merge, run: gh pr edit ${pr} -R ${TAP_REPO} --remove-label ${NO_TICKET_LABEL}"
   fi
-  [[ "${want}" != true ]] || [[ "${merge}" = true ]] ||
+  [[ "${want}" != true ]] || [[ "${merge}" == true ]] ||
     say "==> PR #${pr}'s title names no ticket. If a ticket covers this bump, retitle it and drop ${NO_TICKET_LABEL} in one command: gh pr edit ${pr} -R ${TAP_REPO} --title 'chore(STARK-<n>): bump ${entry} to ${tag}' --remove-label ${NO_TICKET_LABEL}"
 }
 
@@ -642,12 +643,12 @@ merge_gate()
       continue
     fi
     read -r state head mss <<<"${view}"
-    if [[ "${state}" = MERGED ]]
+    if [[ "${state}" == MERGED ]]
     then
       say "==> PR #${pr} is merged"
       return 0
     fi
-    if [[ "${state}" = CLOSED ]]
+    if [[ "${state}" == CLOSED ]]
     then
       why="PR #${pr} is closed"
       break
@@ -658,7 +659,7 @@ merge_gate()
     if [[ -z "${gated}" ]] && [[ "${head}" != "${pushed}" ]]
     then
       reading="PR #${pr} still shows head ${head}, not the pushed ${pushed}"
-      [[ "${reading}" = "${shown}" ]] || say "${reading}"
+      [[ "${reading}" == "${shown}" ]] || say "${reading}"
       shown="${reading}"
       continue
     fi
@@ -674,14 +675,14 @@ merge_gate()
       fi
     fi
     gated="${head}"
-    if [[ "${mss}" = DIRTY ]]
+    if [[ "${mss}" == DIRTY ]]
     then
       why="PR #${pr} conflicts with main at ${head} (a newer bump of ${entry} may have landed)"
       break
     fi
     runs="$(checks_verdict "${gated}")" && rc=0 || rc=$?
     reading="PR #${pr} at ${gated} (${state}, ${mss}):${NL}${runs}"
-    [[ "${reading}" = "${shown}" ]] || say "${reading}"
+    [[ "${reading}" == "${shown}" ]] || say "${reading}"
     shown="${reading}"
     if [[ "${rc}" -eq 1 ]]
     then
@@ -710,7 +711,7 @@ merge_gate()
       # A moved head, or a merge that landed before its response was lost: the
       # next reading settles it. Say each new refusal now, not only at the end.
       reading="${reading}${NL}gh pr merge: ${out}"
-      [[ "${out}" = "${merge_shown}" ]] || say "gh pr merge: ${out}"
+      [[ "${out}" == "${merge_shown}" ]] || say "gh pr merge: ${out}"
       merge_shown="${out}"
     fi
   done
@@ -861,7 +862,7 @@ main()
 
 # Parsed whole before main runs, so bash never reads a line of this file after
 # the run starts (I15).
-if [[ "${BASH_SOURCE[0]}" = "$0" ]]
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]
 then
   main "$@"
   exit

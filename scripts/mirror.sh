@@ -9,9 +9,10 @@
 #
 # brew style (formulae.yml) lints this with every optional shellcheck check. Off:
 # single-quoted $names are jq's and perl's, not the shell's (SC2016); functions
-# run from conditions return their own status on purpose (SC2310); a case with no
-# match has nothing to do (SC2249).
-# shellcheck disable=SC2016,SC2249,SC2310
+# run from conditions return their own status on purpose (SC2310); so do
+# functions run inside $(...), since bash 3.2 has no inherit_errexit (SC2311); a
+# case with no match has nothing to do (SC2249).
+# shellcheck disable=SC2016,SC2249,SC2310,SC2311
 set -euo pipefail
 
 # 4.4: older bash aborts on an empty "${array[@]}" under set -u.
