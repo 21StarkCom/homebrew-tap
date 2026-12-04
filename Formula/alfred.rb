@@ -8,9 +8,9 @@ class Alfred < Formula
   desc "Manual-ticket CLI + always-on local daemon for the 21Stark work fleet"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/odin
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/alfred-v0.104.0/alfred_v0.104.0_darwin_arm64.zip"
-  version "0.104.0"
-  sha256 "a89b40639ce19b3eaee130b9290a009df21b5803d379383cc4f48cc16d57e22a"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/alfred-v0.104.1/alfred_v0.104.1_darwin_arm64.zip"
+  version "0.104.1"
+  sha256 "823c2d149a4b171378e437422715a50e9768716466d8ffedff89501ac559e165"
 
   # alfred reads people, identity and org data through `urd`. Tap-qualified: a bare name
   # resolves to homebrew/core first, and is ambiguous when another tap ships a `urd`.
