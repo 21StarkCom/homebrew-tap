@@ -2,8 +2,6 @@ name: formulae
 
 on:
   pull_request:
-  push:
-    branches: [main]
   merge_group:
   # A manual run audits and fetches every entry, as a run that changes
   # scripts/ or this file does.
@@ -14,9 +12,9 @@ permissions:
   pull-requests: read # dorny/paths-filter reads the PR's changed-files list
 
 concurrency:
-  # Each push to main has a group of its own commit, so a newer push never
-  # cancels it, not even while it waits: its `changes` job diffs it against
-  # the commit before it, and nothing else would check its files.
+  # Each merge_group or manual run has a group of its own commit, so a
+  # run of a newer commit never cancels it, not even while it waits: each
+  # commit keeps its own result.
   group: formulae-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -38,7 +36,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          # A push or merge_group run diffs in git, and paths-filter cannot fetch
+          # A merge_group or manual run diffs in git; paths-filter cannot fetch
           # the base commit of this private repo with no credentials: fetch it all.
           fetch-depth: 0
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
