@@ -7,8 +7,8 @@
 # .github/workflows/secret-scan.yml, is the opposite: managed centrally, do not
 # edit it here.)
 #
-# CI scans only the incoming commits (the PR diff range, or the pushed range on
-# the default branch), so a finding in old history does not fail a PR unless
+# CI scans only the incoming commits (the PR diff range, or a merge queue
+# group's range), so a finding in old history does not fail a PR unless
 # that PR touches the line.
 #
 # HANDLING A FALSE POSITIVE — cheapest first, stop at the first that works:
