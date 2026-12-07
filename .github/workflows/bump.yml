@@ -53,6 +53,7 @@ jobs:
               - added: 'Formula/*.rb'
               - added: 'Casks/*.rb'
               - added: 'Casks/*/*.rb'
+              - added: 'bucket/*.json'
 
   test:
     needs: changes

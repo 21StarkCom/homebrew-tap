@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# scripts/bump.sh: this tap's one bumper. It points a Formula/ or Casks/ entry at
-# a published GitHub Release and opens (or reuses) the bump PR here, optionally
+# scripts/bump.sh: this tap's one bumper. It points a Formula/ or Casks/ entry, or
+# with --scoop a bucket/ Scoop entry, at a published GitHub Release and opens (or
+# reuses) the bump PR here, optionally
 # waiting for this tap's checks and squash-merging it. The design is ADR-0008
 # (21stark docs/adr/0008-shared-tap-bumper.md); `scripts/bump.sh --help` is the
 # reference. Tests: scripts/test-bump.sh.
@@ -45,11 +46,17 @@ SOURCE_RE='^[[:space:]]*#[[:space:]]*Source release repo:[[:space:]]*([A-Za-z0-9
 # No +: the upload passes the name unencoded in a query, where + reads as a space.
 ASSET_NAME_RE='^[A-Za-z0-9._@-]+$'
 VERSION_RE='^[[:space:]]*version[[:space:]]+"([^"]*)"'
+# A Scoop entry (bucket/<entry>.json) is always public. Each release field is a
+# top-level key on a line of its own, and a "##" comment key names the source repo.
+SCOOP_URL_RE='^[[:space:]]*"url"[[:space:]]*:'
+SCOOP_PUBLIC_URL_RE='^[[:space:]]*"url"[[:space:]]*:[[:space:]]*"https://github\.com/21StarkCom/homebrew-tap/releases/download/[^"/]+/[^"/]+"'
+SCOOP_SOURCE_RE='^[[:space:]]*"##"[[:space:]]*:[[:space:]]*"Source release repo:[[:space:]]*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)[[:space:]]*"'
+SCOOP_VERSION_RE='^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"([^"]*)"'
 NL=$'\n'
 
-entry="" tag="" version="" ticket="" suffix="darwin_arm64.zip" expect=""
-dry_run=false no_pr=false merge=false npos=0
-tap_root="" rel="" repo="" pinned="" tmp="" restore_ref="" branch=""
+entry="" tag="" version="" ticket="" suffix="darwin_arm64.zip" suffix_set=false expect=""
+dry_run=false no_pr=false merge=false scoop=false npos=0
+tap_root="" rel="" repo="" pinned="" tmp="" restore_ref="" branch="" subject=""
 a_id="" a_name="" sha="" pr="" pushed="" public=false pub_tag="" pub_url=""
 
 usage()
@@ -64,15 +71,21 @@ The checkout this script sits in is the one it reads and edits: clone the tap
 (depth 1 is enough) and run the script from that clone.
 
   <entry>             exactly one of Formula/<entry>.rb, Casks/<entry>.rb and
-                      Casks/<first character>/<entry>.rb
+                      Casks/<first character>/<entry>.rb; with --scoop, the
+                      file bucket/<entry>.json and nothing else
   <tag>               the release tag, verbatim (v1.2.3, cli-v1.2.3). The version
                       is the tag without its leading non-digit prefix, and must
                       be X.Y.Z or X.Y.Z-<pre>.
+  --scoop             pin the Scoop entry bucket/<entry>.json (see Scoop entries,
+                      below), on its own branch and PR
   --ticket STARK-<n>  scope the commit and PR title:
                       chore(STARK-<n>): bump <entry> to <tag>
+                      (with --scoop: bump <entry> (Scoop) to <tag>)
                       The PR is labeled no-ticket exactly when its title names
                       no ticket (see the no-ticket label, below).
-  --asset-suffix <s>  the asset to pin (default darwin_arm64.zip)
+  --asset-suffix <s>  the asset to pin (default darwin_arm64.zip; with --scoop,
+                      windows_x64.zip). A suffix that names windows needs
+                      --scoop, and --scoop refuses one that names darwin or linux.
   --expect-sha256 <hex>
                       the sha256 (64 lowercase hex) that the release build
                       computed for the asset. The run stops before it
@@ -105,8 +118,18 @@ bytes under the name stop the run. --dry-run publishes nothing; --no-pr and a
 PR run publish before they edit the entry. The token needs Contents: write on
 this tap for that.
 
+Scoop entries: a Scoop manifest bucket/<entry>.json is a public entry. Its
+release fields are the top-level keys "version", "url" and "hash" (the sha256,
+64 lowercase hex), each on a line of its own and each exactly once, and its
+"##" key names the release repo on one line:
+  "##": "Source release repo: <owner>/<repo>",
+The run rewrites those three values in place and keeps every other byte. It
+publishes the asset as the release <entry>-v<version> of this tap; when the
+formula's run made that release already, it adds the asset to it.
+
 A PR run needs this checkout clean (no tracked edits) and at origin's main. It
-pushes bump/<entry>-<version> and opens a PR, or reuses the one open on that
+pushes bump/<entry>-<version> (with --scoop, bump/scoop-<entry>-<version>, so
+it never reuses the formula's PR) and opens a PR, or reuses the one open on that
 branch: its body is refreshed, and its title only with --ticket. An existing
 branch is rebuilt from main only while it is one commit ahead of main that
 changes nothing but those three lines; any other branch is a human's edit, and
@@ -232,6 +255,11 @@ cleanup()
 read_entry()
 {
   local line urls=0 publics=0 sources=0 source=""
+  if ${scoop}
+  then
+    read_scoop_entry
+    return
+  fi
   while IFS= read -r line || [[ -n "${line}" ]]
   do
     if [[ ${line} =~ ${URL_RE} ]]
@@ -254,6 +282,35 @@ read_entry()
   [[ "${publics}" -eq 1 ]] || return 0
   [[ "${sources}" -eq 1 ]] ||
     die "${rel}: a public entry needs one '# Source release repo: <owner>/<repo>' line, found ${sources}"
+  public=true
+  repo="${source}"
+}
+
+# A Scoop entry: its one "url" line, which must be a public url of this tap, its
+# one "##" source line, and the version it pins.
+read_scoop_entry()
+{
+  local line urls=0 publics=0 sources=0 source=""
+  while IFS= read -r line || [[ -n "${line}" ]]
+  do
+    if [[ ${line} =~ ${SCOOP_URL_RE} ]]
+    then
+      urls=$((urls + 1))
+      [[ ! ${line} =~ ${SCOOP_PUBLIC_URL_RE} ]] || publics=$((publics + 1))
+    elif [[ ${line} =~ ${SCOOP_SOURCE_RE} ]]
+    then
+      sources=$((sources + 1))
+      source="${BASH_REMATCH[1]}"
+    elif [[ -z "${pinned}" ]] && [[ ${line} =~ ${SCOOP_VERSION_RE} ]]
+    then
+      pinned="${BASH_REMATCH[1]}"
+    fi
+  done <"${tap_root}/${rel}"
+  [[ "${urls}" -eq 1 ]] || die "${rel}: want one \"url\" line, found ${urls}"
+  [[ "${publics}" -eq 1 ]] ||
+    die "${rel}: a Scoop entry is public: its \"url\" must be https://github.com/${TAP_REPO}/releases/download/<entry>-v<version>/<asset>"
+  [[ "${sources}" -eq 1 ]] ||
+    die "${rel}: a Scoop entry needs one '\"##\": \"Source release repo: <owner>/<repo>\"' line, found ${sources}"
   public=true
   repo="${source}"
 }
@@ -415,17 +472,28 @@ publish_asset()
 # rewrite goes to a copy, so the checkout is untouched until a mode writes it (I1).
 rewrite_entry()
 {
-  ENTRY="${rel}" REPO="${repo}" VER="${version}" ASSET="${a_id}" SHA="${sha}" PUB="${pub_url}" perl -0777 -pe '
+  ENTRY="${rel}" REPO="${repo}" VER="${version}" ASSET="${a_id}" SHA="${sha}" PUB="${pub_url}" SCOOP="${scoop}" perl -0777 -pe '
     my $repo = quotemeta $ENV{REPO};
-    # A public entry pins the release of this tap; any other, its source asset.
-    my $urls = $ENV{PUB} ne ""
-      ? scalar(s{^([ \t]*url[ \t]+)"https://github\.com/21StarkCom/homebrew-tap/releases/download/[^"/\n]+/[^"/\n]+"}{$1"$ENV{PUB}"}mg)
-      : scalar(s{^([ \t]*url[ \t]+"https://api\.github\.com/repos/$repo/releases/assets/)[0-9]+"}{$1$ENV{ASSET}"}mg);
-    my %n = (
-      "version"   => scalar(s{^([ \t]*version[ \t]+)"[^"]*"}{$1"$ENV{VER}"}mg),
-      "asset url" => $urls,
-      "sha256"    => scalar(s{^([ \t]*sha256[ \t]+)"[^"]*"}{$1"$ENV{SHA}"}mg),
-    );
+    my $pub = qr{"https://github\.com/21StarkCom/homebrew-tap/releases/download/[^"/\n]+/[^"/\n]+"};
+    my %n;
+    if ($ENV{SCOOP} eq "true") {
+      # A Scoop entry: the JSON values of its three top-level keys.
+      %n = (
+        "\"version\"" => scalar(s{^([ \t]*"version"[ \t]*:[ \t]*)"[^"\n]*"}{$1"$ENV{VER}"}mg),
+        "\"url\""     => scalar(s{^([ \t]*"url"[ \t]*:[ \t]*)$pub}{$1"$ENV{PUB}"}mg),
+        "\"hash\""    => scalar(s{^([ \t]*"hash"[ \t]*:[ \t]*)"[^"\n]*"}{$1"$ENV{SHA}"}mg),
+      );
+    } else {
+      # A public entry pins the release of this tap; any other, its source asset.
+      my $urls = $ENV{PUB} ne ""
+        ? scalar(s{^([ \t]*url[ \t]+)$pub}{$1"$ENV{PUB}"}mg)
+        : scalar(s{^([ \t]*url[ \t]+"https://api\.github\.com/repos/$repo/releases/assets/)[0-9]+"}{$1$ENV{ASSET}"}mg);
+      %n = (
+        "version"   => scalar(s{^([ \t]*version[ \t]+)"[^"]*"}{$1"$ENV{VER}"}mg),
+        "asset url" => $urls,
+        "sha256"    => scalar(s{^([ \t]*sha256[ \t]+)"[^"]*"}{$1"$ENV{SHA}"}mg),
+      );
+    }
     for (sort keys %n) {
       ($n{$_} || 0) == 1 or die "$ENV{ENTRY}: want one $_ line, found " . ($n{$_} || 0) . "\n";
     }' "${tap_root}/${rel}" >"$1"
@@ -455,13 +523,23 @@ bumper_shape()
     say "    it changes ${files:-nothing}, not ${rel} alone"
     return 1
   fi
-  REPO="${repo}" perl -ne '
+  REPO="${repo}" SCOOP="${scoop}" perl -ne '
     BEGIN { $r = quotemeta $ENV{REPO}; $bad = 0; $n = 0 }
     next if /^$/ || /^ / || /^@@ / || /^\\ No newline/;
     $n++;
+    if ($ENV{SCOOP} eq "true") {
+      # A Scoop entry: its three JSON lines, each with or without a comma.
+      $bad++ unless /^[-+][ \t]*("version"[ \t]*:[ \t]*"[^"]*"|"url"[ \t]*:[ \t]*"https:\/\/github\.com\/21StarkCom\/homebrew-tap\/releases\/download\/[^"\/]+\/[^"\/]+"|"hash"[ \t]*:[ \t]*"[0-9a-f]{64}"),?[ \t]*$/;
+      next;
+    }
     $bad++ unless /^[-+][ \t]*(version[ \t]+"[^"]*"|url[ \t]+"https:\/\/api\.github\.com\/repos\/$r\/releases\/assets\/[0-9]+",?|url[ \t]+"https:\/\/github\.com\/21StarkCom\/homebrew-tap\/releases\/download\/[^"\/]+\/[^"\/]+"|sha256[ \t]+"[0-9a-f]{64}")[ \t]*$/;
     END { exit($bad || !$n ? 1 : 0) }' <<<"${patch}" || {
-    say "    its commit changes more than the version, asset url and sha256 lines:"
+    if ${scoop}
+    then
+      say "    its commit changes more than the \"version\", \"url\" and \"hash\" lines:"
+    else
+      say "    its commit changes more than the version, asset url and sha256 lines:"
+    fi
     say "${patch}"
     return 1
   }
@@ -473,10 +551,9 @@ publish_pr()
 {
   local scope="chore" title body tip tip_tree="" tree url found pr_marked=false pr_title="" final_title
   [[ -z "${ticket}" ]] || scope="chore(${ticket})"
-  title="${scope}: bump ${entry} to ${tag}"
+  title="${scope}: ${subject}"
   body="Point \`${rel}\` at \`${a_name}\` (asset \`${a_id}\`, sha256 \`${sha}\`) from ${repo} ${tag}."
   ! ${public} || body="${body} It is published as the release \`${pub_tag}\` of this tap: ${pub_url}"
-  branch="bump/${entry}-${version}"
 
   tip="$(git -C "${tap_root}" ls-remote origin "refs/heads/${branch}")" || die "could not read ${branch} from origin"
   tip="${tip%%[[:space:]]*}"
@@ -570,7 +647,7 @@ sync_no_ticket()
       say "bump.sh: warning: could not remove ${NO_TICKET_LABEL} from PR #${pr}, whose title names a ticket; before any ghx pr-merge, run: gh pr edit ${pr} -R ${TAP_REPO} --remove-label ${NO_TICKET_LABEL}"
   fi
   [[ "${want}" != true ]] || [[ "${merge}" == true ]] ||
-    say "==> PR #${pr}'s title names no ticket. If a ticket covers this bump, retitle it and drop ${NO_TICKET_LABEL} in one command: gh pr edit ${pr} -R ${TAP_REPO} --title 'chore(STARK-<n>): bump ${entry} to ${tag}' --remove-label ${NO_TICKET_LABEL}"
+    say "==> PR #${pr}'s title names no ticket. If a ticket covers this bump, retitle it and drop ${NO_TICKET_LABEL} in one command: gh pr edit ${pr} -R ${TAP_REPO} --title 'chore(STARK-<n>): ${subject}' --remove-label ${NO_TICKET_LABEL}"
 }
 
 # Whether title $1 names a ticket, as ghx pr-merge reads it: TICKET_TITLE_RE
@@ -759,7 +836,10 @@ main()
         [[ $# -ge 2 ]] || usage_error "$1 needs a value"
         case "$1" in
           --ticket) ticket="$2" ;;
-          --asset-suffix) suffix="$2" ;;
+          --asset-suffix)
+            suffix="$2"
+            suffix_set=true
+            ;;
           *) expect="$2" ;;
         esac
         shift
@@ -767,6 +847,7 @@ main()
       --dry-run) dry_run=true ;;
       --no-pr) no_pr=true ;;
       --merge) merge=true ;;
+      --scoop) scoop=true ;;
       -*) usage_error "unknown flag: $1" ;;
       *) take_positional "$1" ;;
     esac
@@ -778,6 +859,18 @@ main()
   [[ ${tag} =~ ${TAG_RE} ]] || usage_error "invalid tag ${tag}: want X.Y.Z[-pre] after an optional prefix (v1.2.3, cli-v1.2.3)"
   version="${BASH_REMATCH[2]}"
   [[ -z "${ticket}" ]] || [[ ${ticket} =~ ^STARK-[0-9]+$ ]] || usage_error "invalid --ticket ${ticket}: want STARK-<n>"
+  # A Scoop entry pins a Windows build, and only a Scoop entry does.
+  if ${scoop}
+  then
+    ${suffix_set} || suffix="windows_x64.zip"
+    case "${suffix}" in
+      *darwin* | *linux*) usage_error "--scoop pins a Windows asset, but --asset-suffix ${suffix} names a macOS or Linux one" ;;
+    esac
+  else
+    case "${suffix}" in
+      *windows*) usage_error "--asset-suffix ${suffix} names a Windows asset: only a Scoop entry pins one, with --scoop" ;;
+    esac
+  fi
   [[ ${suffix} =~ ^[A-Za-z0-9._-]+$ ]] || usage_error "invalid --asset-suffix ${suffix}"
   [[ -z "${expect}" ]] || [[ ${expect} =~ ^[0-9a-f]{64}$ ]] || usage_error "invalid --expect-sha256 ${expect}: want 64 lowercase hex digits"
   if ${merge} && { ${dry_run} || ${no_pr}; }; then usage_error "--merge opens and merges a PR; it cannot go with --dry-run or --no-pr"; fi
@@ -794,16 +887,28 @@ main()
   # Casks/**/*.rb. The idavoll cask is there so that idavoll's Fleet CLIs step,
   # which reads Casks/*.rb, never installs it.
   local found=0 cand shard="Casks/${entry:0:1}/${entry}.rb"
-  for cand in "Formula/${entry}.rb" "Casks/${entry}.rb" "${shard}"
-  do
-    if [[ -f "${tap_root}/${cand}" ]]
-    then
-      rel="${cand}"
-      found=$((found + 1))
-    fi
-  done
-  [[ "${found}" -ne 0 ]] || die "no tap entry ${entry}: none of Formula/${entry}.rb, Casks/${entry}.rb and ${shard} exists in ${tap_root}"
-  [[ "${found}" -eq 1 ]] || die "${entry} is ambiguous: more than one of Formula/${entry}.rb, Casks/${entry}.rb and ${shard} exists"
+  if ${scoop}
+  then
+    # The Scoop run has its own branch and title, so it never reuses the
+    # formula's bump PR of the same version.
+    rel="bucket/${entry}.json"
+    [[ -f "${tap_root}/${rel}" ]] || die "no Scoop entry ${entry}: ${rel} does not exist in ${tap_root}"
+    subject="bump ${entry} (Scoop) to ${tag}"
+    branch="bump/scoop-${entry}-${version}"
+  else
+    for cand in "Formula/${entry}.rb" "Casks/${entry}.rb" "${shard}"
+    do
+      if [[ -f "${tap_root}/${cand}" ]]
+      then
+        rel="${cand}"
+        found=$((found + 1))
+      fi
+    done
+    [[ "${found}" -ne 0 ]] || die "no tap entry ${entry}: none of Formula/${entry}.rb, Casks/${entry}.rb and ${shard} exists in ${tap_root}"
+    [[ "${found}" -eq 1 ]] || die "${entry} is ambiguous: more than one of Formula/${entry}.rb, Casks/${entry}.rb and ${shard} exists"
+    subject="bump ${entry} to ${tag}"
+    branch="bump/${entry}-${version}"
+  fi
   read_entry
 
   for t in gh git perl

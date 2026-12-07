@@ -41,6 +41,25 @@ sonar, stark-statusline and urd sections say how).
 A tap first added over SSH (`git@github.com:21StarkCom/homebrew-tap.git`) keeps that remote
 and works as before.
 
+### Windows, through Scoop
+
+The tap is also a [Scoop](https://scoop.sh) bucket. Its `bucket/` folder holds one Scoop
+manifest, `bucket/<entry>.json`, for each tool with a Windows x64 build. Each manifest
+downloads, with no GitHub login, the tool's Windows zip from the same public release of this
+tap that its formula uses, and Scoop checks the zip against the manifest's `hash`.
+
+```powershell
+# Once. Scoop clones the public tap over HTTPS.
+scoop bucket add 21stark https://github.com/21StarkCom/homebrew-tap
+scoop install 21stark/<entry>
+scoop update <entry>
+```
+
+Homebrew, the mirror and idavoll's installer read only `Formula/` and `Casks/`, so they never
+see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
+[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds no manifest yet: the PR
+that adds the first one adds its rows to the tables below.
+
 ## Entries
 
 | Entry | Kind | Source repo | Installs | Build | Signing | macOS |
@@ -831,6 +850,7 @@ loads only when named in full.
 |---|---|
 | `Formula/` | One Ruby formula per CLI, plus eight `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`), their tools' Linux builds. |
 | `Casks/` | One cask per GUI app. The idavoll cask is in `Casks/i/`, which idavoll's installer does not read. |
+| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (none yet): the tap is also a Scoop bucket. |
 | `formula_renames.json` | Homebrew's map of renamed formulae: `njord` → `ghx`, `njord-linux` → `ghx-linux`, `hermod` → `muxctl`, `hermod-linux` → `muxctl-linux`, `utgard` → `box`, `utgard-linux` → `box-linux`. |
 | `scripts/bump.sh` | The bumper: re-pins one entry to a published release and opens the PR. `--help` is its reference. |
 | `scripts/test-bump.sh` | The bumper's tests, against a bare remote and a stubbed `gh`. |
@@ -928,6 +948,12 @@ A caller passes `--expect-sha256 <hex>`, the hash its build computed, so the bum
 refuses an asset that a writer of the release replaced after the build. The sidecar and
 GitHub's digest cannot catch that swap: the writer replaces the sidecar too, and GitHub
 digests the new bytes.
+
+A Scoop manifest (`bucket/<entry>.json`) pins the same three fields under the JSON keys
+`version`, `url` and `hash`. Its caller runs `scripts/bump.sh --scoop <entry> <tag>
+--asset-suffix windows_x64.zip` after the formula's run. That run adds the Windows zip to
+the formula's release `<entry>-v<version>` of this tap, and opens its own PR from the branch
+`bump/scoop-<entry>-<version>`. Without `--scoop`, the bumper refuses a Windows suffix.
 
 | Entry | Source repo | Release step that calls the bumper | Runs on |
 |---|---|---|---|

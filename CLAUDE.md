@@ -121,6 +121,20 @@ scripts/mirror.sh --dry-run
 - A `login_item:` zap makes System Events ask the terminal for Automation access.
 - The release zip holds the notarized and **stapled** `.app` at its root: Homebrew installs a cask's app quarantined on each install or upgrade, and the stapled ticket lets Gatekeeper check it offline.
 
+## Adding a Scoop entry
+
+- A Scoop entry is the manifest `bucket/<entry>.json`: a Windows build that `scoop install 21stark/<entry>` installs from this tap.
+- Its keys: `"##"`, `version`, `description`, `homepage` (this tap), `license`, `url`, `hash` (the sha256) and `bin`.
+- Put `version`, `url` and `hash` at the top level, each on a line of its own and each once: the bumper rewrites those three lines in place.
+- Trap: an `architecture` or `autoupdate` block holds a second `url` or `hash`, and the bumper refuses the entry.
+- The `"##"` key names the source repo on one line: `"##": "Source release repo: <owner>/<repo>",`. Scoop reads it as a comment.
+- The `url` is public, as a formula's is: `https://github.com/21StarkCom/homebrew-tap/releases/download/<entry>-v<version>/<asset>`.
+- Before the first publish, scan the asset as a new formula's (Downloads, above), with the strings of each `.exe` too.
+- The first pin: write the file with the target release's `url` and any 64-hex `hash`. Then run `scripts/bump.sh --scoop <entry> <tag> --no-pr` on the entry's branch: it publishes the asset and fills in the three fields.
+- Each bumper run for it takes `--scoop`, whose default asset suffix is `windows_x64.zip`. Without `--scoop`, the bumper refuses a Windows suffix.
+- The Scoop run has its own branch, `bump/scoop-<entry>-<version>`, and PR. It adds its asset to the formula's release `<entry>-v<version>` when that exists.
+- `mirror.sh`, `verify-auth.rb` and `formulae.yml` read no `bucket/` entry. CI checks it only in `scripts/test-bump.sh`, when the PR adds it.
+
 ## The GetEvinced mirror
 
 - After each push to `main`, `mirror.yml` copies each entry to `GetEvinced/homebrew-tap`. A public entry's copy keeps its url; only a private entry's asset is copied there. Every member of the GetEvinced org can read what lands there.

@@ -163,6 +163,13 @@ jqx="" accept="" path="" repo="" head="" state_f="" title="" body="" match="" nu
 add_l="" rm_l="" method=GET fields="" input=""
 # The sha256 of file $1.
 h() { { sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } | cut -c1-64; }
+# Writes the readable tag of release $1 from its assets, as GitHub shows a
+# published release.
+show_release() {
+  mkdir -p "$S/api/repos/$TAP/releases/tags"
+  while read -r aid an; do jq -n --argjson id "$aid" --arg n "$an" --arg d "sha256:$(h "$S/assets/$aid")" '{id: $id, name: $n, state: "uploaded", digest: $d}'; done <"$S/rel/$1.assets" |
+    jq -s --argjson id "$1" '{id: $id, assets: .}' >"$S/api/repos/$TAP/releases/tags/$(cat "$S/rel/$1.tag").json"
+}
 while [ $# -gt 0 ]
 do
   case "$1" in
@@ -220,6 +227,8 @@ case "$cmd" in
         echo "$aid" >"$S/next_asset"
         cp "$input" "$S/assets/$aid"
         printf '%s %s\n' "$aid" "${path##*name=}" >>"$S/rel/$rid.assets"
+        # An upload to a published release shows in its tag at once.
+        [ ! -f "$S/api/repos/$TAP/releases/tags/$(cat "$S/rel/$rid.tag").json" ] || show_release "$rid"
         dig="sha256:$(h "$S/assets/$aid")"
         [ ! -f "$S/upload.bad" ] || dig="sha256:0000000000000000000000000000000000000000000000000000000000000000"
         [ ! -f "$S/upload.nodigest" ] || dig=""
@@ -230,9 +239,7 @@ case "$cmd" in
         [ "$method" = PATCH ] || bad "release $path without PATCH"
         rid="${path##*/}"
         [ -f "$S/rel/$rid.tag" ] || nf
-        mkdir -p "$S/api/repos/$TAP/releases/tags"
-        while read -r aid an; do jq -n --argjson id "$aid" --arg n "$an" --arg d "sha256:$(h "$S/assets/$aid")" '{id: $id, name: $n, state: "uploaded", digest: $d}'; done <"$S/rel/$rid.assets" |
-          jq -s --argjson id "$rid" '{id: $id, assets: .}' >"$S/api/repos/$TAP/releases/tags/$(cat "$S/rel/$rid.tag").json"
+        show_release "$rid"
         echo '{}'
         ;;
       "repos/$TAP/compare/main..."*)
@@ -574,6 +581,26 @@ do
   bump_bare ${args}
   check "'${args}'" eval 'is_code 2 && [ -z "$out" ] && no_tools'
 done
+
+begin "--scoop: a Windows asset is a Scoop entry's, and only a Scoop entry's"
+# Each case is the arguments, a colon, then what bump.sh must say.
+suffix_cases=(
+  "demo v1.2.3 --asset-suffix windows_x64.zip --dry-run:names a Windows asset: only a Scoop entry pins one, with --scoop"
+  "demo v1.2.3 --asset-suffix demo_windows_arm64.zip --no-pr:names a Windows asset"
+  "--scoop demo v1.2.3 --asset-suffix darwin_arm64.zip --dry-run:--scoop pins a Windows asset, but --asset-suffix darwin_arm64.zip names a macOS or Linux one"
+  "--scoop demo v1.2.3 --asset-suffix linux_x64.zip:names a macOS or Linux one"
+)
+for case in "${suffix_cases[@]}"
+do
+  # shellcheck disable=SC2086 # the cases are word lists
+  bump_bare ${case%%:*}
+  check "'${case%%:*}' is a usage error before any tool" eval 'is_code 2 && [ -z "$out" ] && stderr_has "${case#*:}" && no_tools'
+done
+bump_bare --scoop demo v1.2.3 --dry-run
+check "--scoop reads bucket/<entry>.json only: a formula of that name is no Scoop entry" \
+  eval 'is_code 1 && [ -z "$out" ] && stderr_has "no Scoop entry demo: bucket/demo.json does not exist" && no_tools'
+bump_bare --help
+check "--help names --scoop and bucket/<entry>.json" eval 'has "$out" "--scoop" && has "$out" "bucket/<entry>.json"'
 
 begin "a missing or ambiguous entry exits 1 before any tool or network call"
 bump_bare no-such-entry v0.0.1 --dry-run
@@ -1188,20 +1215,210 @@ bump pubdemo v1.1.0 --dry-run
 check "exit 1 before any gh call" eval 'is_code 1 && no_gh'
 check "says what it needs" stderr_has "a public entry needs one '# Source release repo: <owner>/<repo>' line, found 0"
 
-begin "every entry in this tap has the bumper's three lines, once each"
-for path in "${root}"/Formula/*.rb "${root}"/Casks/*.rb "${root}"/Casks/*/*.rb
+# --- Scoop entries (bump.sh --scoop) --------------------------------------------
+
+# A Scoop manifest, the shape of bucket/<entry>.json. <version> <asset name> <sha256>
+scoop_text()
+{
+  printf '%s\n' \
+    '{' \
+    '    "##": "Source release repo: 21StarkCom/pubdemo",' \
+    "    \"version\": \"$1\"," \
+    '    "description": "Pubdemo for Windows",' \
+    '    "homepage": "https://github.com/21StarkCom/homebrew-tap",' \
+    '    "license": "Proprietary",' \
+    "    \"url\": \"${PUB_DL}/pubdemo-v$1/$2\"," \
+    "    \"hash\": \"$3\"," \
+    '    "bin": "pubdemo.exe",' \
+    '    "checkver": {"github": "https://github.com/21StarkCom/homebrew-tap"}' \
+    '}'
+}
+SCOOP=bucket/pubdemo.json
+WIN_ASSET=pubdemo_1.1.0_windows_x64.zip
+# A rig whose tap holds Formula/pubdemo.rb and bucket/pubdemo.json, both at 1.0.0.
+scoop_rig()
+{
+  pub_rig
+  other_clone
+  mkdir -p "${R}/other/bucket"
+  scoop_text 1.0.0 pubdemo_1.0.0_windows_x64.zip "${ONES}" >"${R}/other/${SCOOP}"
+  git -C "${R}/other" add -A
+  git -C "${R}/other" commit -qm "pubdemo for Scoop"
+  git -C "${R}/other" push -q origin HEAD:main
+  refresh_clone
+  zip_of "${work}/win.zip" "pubdemo.exe=MZ windows bytes" "LICENSE=text"
+}
+# The Windows asset of pubdemo v1.1.0 (the release's only *windows_x64.zip).
+win_release() { add_release 21StarkCom/pubdemo v1.1.0 701 "${WIN_ASSET}" --bytes "${work}/win.zip"; }
+# Every key of the Scoop entry in file $1 but the three release fields equals
+# main's: the bumper keeps each other key as it is.
+other_keys_kept()
+{
+  jq -e . "$1" >/dev/null &&
+    [[ "$(jq -S 'del(.version, .url, .hash)' "$1")" == "$(remote show "main:${SCOOP}" | jq -S 'del(.version, .url, .hash)')" ]]
+}
+# Branch $1 is main plus one commit that changes only the Scoop entry's three
+# lines, to version $2 and sha256 $3, and keeps every other key.
+scoop_shaped()
+{
+  local changed
+  [[ "$(remote rev-list --count "main..$1")" == 1 ]] || return 1
+  [[ "$(remote diff --name-only "main...$1")" == "${SCOOP}" ]] || return 1
+  changed="$(remote diff -U0 "main...$1" | grep -E '^[-+] ' | grep -c -v -E '^[-+] +"(version|url|hash)": ')"
+  [[ "${changed}" == 0 ]] || return 1
+  remote show "$1:${SCOOP}" >"${work}/shaped.json"
+  other_keys_kept "${work}/shaped.json" &&
+    [[ "$(jq -r '.version, .url, .hash' "${work}/shaped.json")" == "$2${NL}${PUB_DL}/pubdemo-v$2/pubdemo_$2_windows_x64.zip${NL}$3" ]]
+}
+
+begin "a Scoop entry: --dry-run --scoop changes nothing"
+scoop_rig
+win_release
+: >"${R}/gh/log"
+bump --scoop pubdemo v1.1.0 --dry-run
+check "exit 0 with empty stdout" eval 'is_code 0 && stdout_is ""'
+check "the diff names the Scoop entry, not the formula" eval 'stderr_has "==> ${SCOOP}:" && stderr_lacks "Formula/pubdemo.rb"'
+check "the diff pins the version, the public url and the hash" eval 'stderr_has "+    \"version\": \"1.1.0\"," && stderr_has "+    \"url\": \"${PUB_DL}/pubdemo-v1.1.0/${WIN_ASSET}\"," && stderr_has "+    \"hash\": \"$rel_sha\","'
+check "reads the source repo from the ## line, and picks the Windows asset by the default suffix" eval '[ "$(gh_calls "api repos/21StarkCom/pubdemo/releases/tags/v1.1.0")" = 1 ] && stderr_has "downloading ${WIN_ASSET} (asset 701)"'
+check "runs the source check, and says what it would publish" eval 'stderr_has "checking ${WIN_ASSET} for source" && stderr_has "would publish ${WIN_ASSET} as the release pubdemo-v1.1.0"'
+check "the checkout is byte-identical and clean" eval 'cmp -s "$R/tap/$SCOOP" <(remote show "main:$SCOOP") && [ -z "$(git -C "$R/tap" status --porcelain)" ]'
+check "makes no release, branch or PR" eval '[ "$(gh_calls "api -X")" = 0 ] && [ "$(gh_calls "pr ")" = 0 ] && [ -z "$(tip_of bump/scoop-pubdemo-1.1.0)" ] && clone_on_main'
+
+begin "a Scoop entry: the formula of the same name still bumps without --scoop"
+add_release 21StarkCom/pubdemo v1.1.0 601 pubdemo_1.1.0_darwin_arm64.zip --bytes "${work}/clean.zip"
+bump pubdemo v1.1.0 --dry-run
+check "selects Formula/pubdemo.rb and leaves the Scoop entry alone" eval 'is_code 0 && stderr_has "==> Formula/pubdemo.rb:" && stderr_lacks "$SCOOP" && stderr_has "pubdemo_1.1.0_darwin_arm64.zip"'
+
+begin "a Scoop entry: the Scoop PR run is its own, beside the formula's"
+bump pubdemo v1.1.0 --ticket STARK-9
+check "the formula's run opens PR #42 and publishes pubdemo-v1.1.0" eval 'is_code 0 && stdout_is "42$NL" && released pubdemo-v1.1.0'
+formula_tip="$(tip_of bump/pubdemo-1.1.0)"
+win_release
+: >"${R}/gh/log"
+bump --scoop pubdemo v1.1.0
+check "exit 0, stdout a new PR #43" eval 'is_code 0 && stdout_is "43$NL"'
+check "adds the Windows asset to the formula's release, with no new release" eval '[ "$(gh_calls "api -X POST repos/$TAP/releases")" = 0 ] && [ "$(gh_calls "api -X PATCH")" = 0 ] && grep -q " ${WIN_ASSET}$" "$R/gh/rel/901.assets" && grep -q " pubdemo_1.1.0_darwin_arm64.zip$" "$R/gh/rel/901.assets"'
+check "the branch bump/scoop-pubdemo-1.1.0 is main plus one commit of the three lines" scoop_shaped bump/scoop-pubdemo-1.1.0 1.1.0 "${rel_sha}"
+check "the commit subject and the PR title name the Scoop entry" eval '[ "$(remote log -1 --format=%s bump/scoop-pubdemo-1.1.0)" = "chore: bump pubdemo (Scoop) to v1.1.0 (asset 701)" ] && [ "$(pr_field 43 title)" = "chore: bump pubdemo (Scoop) to v1.1.0" ]'
+check "the PR body names the Scoop entry and the release" eval 'has "$(pr_field 43 body)" "Point \`$SCOOP\` at \`$WIN_ASSET\`" && has "$(pr_field 43 body)" "published as the release \`pubdemo-v1.1.0\` of this tap"'
+check "an unscoped Scoop PR is labeled no-ticket, with its own retitle hint" eval '[ "$(pr_field 43 labels)" = no-ticket ] && stderr_has "--title '"'"'chore(STARK-<n>): bump pubdemo (Scoop) to v1.1.0'"'"' --remove-label no-ticket"'
+check "the formula's PR and branch are untouched" eval '[ "$(tip_of bump/pubdemo-1.1.0)" = "$formula_tip" ] && [ "$(pr_field 42 title)" = "chore(STARK-9): bump pubdemo to v1.1.0" ] && ! has "$(pr_field 42 body)" "$SCOOP"'
+check "I15: the checkout is back on main" clone_on_main
+
+begin "a Scoop entry: a rerun reuses its own branch, PR and release asset"
+scoop_tip="$(tip_of bump/scoop-pubdemo-1.1.0)"
+: >"${R}/gh/log"
+bump --scoop pubdemo v1.1.0 --ticket STARK-9
+check "exit 0, stdout PR #43" eval 'is_code 0 && stdout_is "43$NL"'
+check "reuses the asset of the release, and uploads nothing" eval 'stderr_has "release pubdemo-v1.1.0 already holds ${WIN_ASSET}; reusing it" && [ "$(gh_calls "api -X")" = 0 ]'
+check "reuses the branch as it stands" eval 'stderr_has "reusing it as it stands" && [ "$(tip_of bump/scoop-pubdemo-1.1.0)" = "$scoop_tip" ]'
+check "--ticket retitles PR #43 and drops no-ticket" eval '[ "$(pr_field 43 title)" = "chore(STARK-9): bump pubdemo (Scoop) to v1.1.0" ] && [ -z "$(pr_field 43 labels)" ] && [ "$(gh_calls "pr create")" = 0 ]'
+other_clone
+git -C "${R}/other" checkout -q bump/scoop-pubdemo-1.1.0
+sed -i.bak 's/"bin": "pubdemo.exe"/"bin": ["pubdemo.exe", "pubdemo-x.exe"]/' "${R}/other/${SCOOP}"
+git -C "${R}/other" commit -q -a --amend --no-edit
+git -C "${R}/other" push -q -f origin bump/scoop-pubdemo-1.1.0
+hand_tip="$(tip_of bump/scoop-pubdemo-1.1.0)"
+win_release
+bump --scoop pubdemo v1.1.0
+check "a hand edit of another key, amended into the one commit, is refused" eval 'is_code 1 && stdout_is "" && stderr_has "PR #43" && stderr_has "changes more than the \"version\", \"url\" and \"hash\" lines" && [ "$(tip_of bump/scoop-pubdemo-1.1.0)" = "$hand_tip" ] && clone_on_main'
+
+begin "a Scoop entry: --no-pr --scoop publishes, then edits the checkout"
+scoop_rig
+win_release
+head_before="$(git -C "${R}/tap" rev-parse HEAD)"
+bump --scoop pubdemo v1.1.0 --no-pr
+check "exit 0 with empty stdout" eval 'is_code 0 && stdout_is ""'
+check "publishes the release pubdemo-v1.1.0 with the Windows asset" eval 'released pubdemo-v1.1.0 && grep -q " ${WIN_ASSET}$" "$R/gh/rel/901.assets"'
+check "pins the three fields in the checkout" eval '[ "$(jq -r ".version, .url, .hash" "$R/tap/$SCOOP")" = "1.1.0${NL}${PUB_DL}/pubdemo-v1.1.0/${WIN_ASSET}${NL}${rel_sha}" ]'
+check "keeps every other key, and the file stays JSON" other_keys_kept "${R}/tap/${SCOOP}"
+check "changes three lines only" eval '[ "$(diff <(remote show "main:$SCOOP") "$R/tap/$SCOOP" | grep -c "^>")" = 3 ]'
+check "no commit and no PR" eval '[ "$(git -C "$R/tap" rev-parse HEAD)" = "$head_before" ] && [ "$(gh_calls "pr ")" = 0 ]'
+git -C "${R}/tap" checkout -q -- "${SCOOP}"
+
+begin "a Scoop entry: --merge --scoop gates the bump as any other"
+scoop_rig
+win_release
+set_runs "${ALL_GREEN[@]}"
+bump --scoop pubdemo v1.1.0 --merge
+check "publishes, then merges the bumper's own commit" eval 'is_code 0 && stdout_is "42$NL" && released pubdemo-v1.1.0 && [ "$(pr_field 42 state)" = MERGED ] && grep -q "^pr merge 42 -R $TAP --admin --squash --delete-branch --match-head-commit [0-9a-f]\{40\}$" "$R/gh/log"'
+
+begin "a Scoop entry: each release field once, a public url and one ## line"
+scoop_rig
+win_release
+cp "${R}/tap/${SCOOP}" "${R}/scoop.orig"
+# Each case is a Perl edit of the entry, a bar, then what bump.sh must say. The
+# first three stop before any gh call.
+field_cases=(
+  's/^( *"url".*\n)/$1$1/m|want one "url" line, found 2'
+  's#"url": "https://github.com/21StarkCom/homebrew-tap/[^"]*"#"url": "https://example.com/pubdemo.zip"#|a Scoop entry is public'
+  's/^ *"##".*\n//m|a Scoop entry needs one '"'"'"##": "Source release repo: <owner>/<repo>"'"'"' line, found 0'
+  's/^ *"hash".*\n//m|want one "hash" line, found 0'
+  's/^( *"hash".*\n)/$1    "autoupdate": {\n        "hash": "x"\n    },\n/m|want one "hash" line, found 2'
+  's/^ *"version".*\n//m|want one "version" line, found 0'
+)
+n=0
+for case in "${field_cases[@]}"
 do
-  [[ -f "${path}" ]] || continue # a glob with no match stays as its pattern
-  entry_rel="${path#"${root}"/}"
-  result="$(cd "${root}" && ENTRY_REL="${entry_rel}" OUT="${work}/rewritten.rb" bash -c '
-    . scripts/bump.sh
-    tap_root=$PWD rel=$ENTRY_REL version=9.9.9 a_id=123 sha='"${ONES}"'
-    read_entry || exit 1
-    ! $public || pub_url="https://github.com/21StarkCom/homebrew-tap/releases/download/x-v9.9.9/x.zip"
-    rewrite_entry "$OUT" && echo "$repo"' 2>&1)"
-  changed="$(diff "${path}" "${work}/rewritten.rb" | grep -c '^>' || true)"
-  check "${entry_rel} (release repo ${result##*"${NL}"})" eval '[ "$changed" = 3 ] && has "$result" 21StarkCom/'
+  n=$((n + 1))
+  perl -0pi -e "${case%%|*}" "${R}/tap/${SCOOP}"
+  : >"${R}/gh/log"
+  bump --scoop pubdemo v1.1.0 --no-pr
+  check "'${case%%|*}' is refused, and nothing is written or published" \
+    eval 'is_code 1 && stderr_has "${case#*|}" && [ "$(gh_calls "api -X")" = 0 ] && ! grep -q 1.1.0 "$R/tap/$SCOOP"'
+  if [[ "${n}" -le 3 ]]
+  then
+    check "  ... before any gh call" no_gh
+  fi
+  cp "${R}/scoop.orig" "${R}/tap/${SCOOP}"
 done
+
+begin "every entry in this tap has the bumper's three lines, once each"
+# check_entries <tap root>: checks each Formula/, Casks/ and bucket/ entry under
+# the root with this checkout's bump.sh. A bucket/ entry must also be JSON.
+check_entries()
+{
+  local path entry_rel is_scoop result changed json
+  for path in "$1"/Formula/*.rb "$1"/Casks/*.rb "$1"/Casks/*/*.rb "$1"/bucket/*.json
+  do
+    [[ -f "${path}" ]] || continue # a glob with no match stays as its pattern
+    entry_rel="${path#"$1"/}"
+    is_scoop=false json=true
+    if [[ "${entry_rel}" == bucket/* ]]
+    then
+      is_scoop=true
+      jq -e . "${path}" >/dev/null 2>&1 || json=false
+    fi
+    rm -f "${work}/rewritten"
+    result="$(cd "$1" && BUMP="${root}/scripts/bump.sh" ENTRY_REL="${entry_rel}" IS_SCOOP="${is_scoop}" OUT="${work}/rewritten" bash -c '
+      . "$BUMP"
+      tap_root=$PWD rel=$ENTRY_REL scoop=$IS_SCOOP version=9.9.9 a_id=123 sha='"${ONES}"'
+      read_entry || exit 1
+      ! $public || pub_url="https://github.com/21StarkCom/homebrew-tap/releases/download/x-v9.9.9/x.zip"
+      rewrite_entry "$OUT" && echo "$repo"' 2>&1)"
+    changed="$(diff "${path}" "${work}/rewritten" | grep -c '^>' || true)"
+    check "${entry_rel} (release repo ${result##*"${NL}"})" eval '[ "$changed" = 3 ] && [ "$json" = true ] && has "$result" 21StarkCom/'
+  done
+}
+check_entries "${root}"
+# The tap may hold no Scoop entry yet: a planted tap proves the check reads bucket/.
+planted_tap="${work}/planted-tap"
+mkdir -p "${planted_tap}/bucket"
+scoop_text 1.0.0 pubdemo_1.0.0_windows_x64.zip "${ZERO}" >"${planted_tap}/${SCOOP}"
+passed_before="${passed}"
+check_entries "${planted_tap}"
+check "the every-entry check reads a planted bucket/*.json" eval '[ "$passed" = "$((passed_before + 1))" ]'
+# The same entry without its closing brace: its three lines still rewrite.
+scoop_text 1.0.0 pubdemo_1.0.0_windows_x64.zip "${ZERO}" | sed '$d' >"${planted_tap}/${SCOOP}"
+failed_before="${failed}"
+check_entries "${planted_tap}" >/dev/null
+if [[ "${failed}" == "$((failed_before + 1))" ]]
+then
+  failed="${failed_before}"
+  pass "the every-entry check fails a bucket/*.json that is not JSON"
+else
+  flunk "the every-entry check fails a bucket/*.json that is not JSON"
+fi
 
 begin "Decision 4: the gate's workflows are exactly the tap's pull_request workflows, unfiltered"
 # Each .yml/.yaml in the directory that triggers on pull_request, and the filters
