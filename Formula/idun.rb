@@ -5,9 +5,9 @@ class Idun < Formula
   desc "Personal-ops CLI for GitHub identities, seat rotation, and housekeeping"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idun-v0.184.1/idun_v0.184.1_darwin_arm64.zip"
-  version "0.184.1"
-  sha256 "b1b402154a3da3a7dba5e720d5b8de7672ced853a0d1424a28385fc984c595aa"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idun-v0.184.2/idun_v0.184.2_darwin_arm64.zip"
+  version "0.184.2"
+  sha256 "cc1879d95fd52524803f004511ebb3be8b5610ef559a46420d9bb07b81bb3617"
 
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
