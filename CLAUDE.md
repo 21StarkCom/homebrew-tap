@@ -126,7 +126,7 @@ scripts/mirror.sh --dry-run
 - A Scoop entry is the manifest `bucket/<entry>.json`: a Windows build that `scoop install 21stark/<entry>` installs from this tap.
 - Its keys: `"##"`, `version`, `description`, `homepage` (this tap), `license`, `url`, `hash` (the sha256) and `bin`.
 - Put `version`, `url` and `hash` at the top level, each on a line of its own and each once: the bumper rewrites those three lines in place.
-- Trap: an `architecture` or `autoupdate` block holds a second `url` or `hash`, and the bumper refuses the entry.
+- Trap: the bumper counts each line that starts with a `"version"`, `"url"` or `"hash"` key, at any depth. An `architecture`, `autoupdate` or multi-line `checkver` block that holds one makes a second line, and the bumper refuses the entry.
 - The `"##"` key names the source repo on one line: `"##": "Source release repo: <owner>/<repo>",`. Scoop reads it as a comment.
 - The `url` is public, as a formula's is: `https://github.com/21StarkCom/homebrew-tap/releases/download/<entry>-v<version>/<asset>`.
 - Before the first publish, scan the asset as a new formula's (Downloads, above), with the strings of each `.exe` too.

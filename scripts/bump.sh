@@ -84,8 +84,9 @@ The checkout this script sits in is the one it reads and edits: clone the tap
                       The PR is labeled no-ticket exactly when its title names
                       no ticket (see the no-ticket label, below).
   --asset-suffix <s>  the asset to pin (default darwin_arm64.zip; with --scoop,
-                      windows_x64.zip). A suffix that names windows needs
-                      --scoop, and --scoop refuses one that names darwin or linux.
+                      windows_x64.zip). A suffix that names windows (in any
+                      case) needs --scoop, and --scoop refuses one that names
+                      darwin, macos or linux.
   --expect-sha256 <hex>
                       the sha256 (64 lowercase hex) that the release build
                       computed for the asset. The run stops before it
@@ -460,10 +461,21 @@ publish_asset()
   fi
   [[ "${p_digest}" == "sha256:${sha}" ]] ||
     die "the upload of ${a_name} to ${pub_tag} reads back as ${p_digest}, not sha256:${sha}"
-  if ${draft}
+  if ${draft} && ! gh api -X PATCH "repos/${TAP_REPO}/releases/${rid}" -F draft=false -f make_latest=false >/dev/null
   then
-    gh api -X PATCH "repos/${TAP_REPO}/releases/${rid}" -F draft=false -f make_latest=false >/dev/null ||
-      die "uploaded ${a_name}, but could not publish the draft release ${pub_tag}: publish it on ${TAP_REPO}'s releases page"
+    # A formula's run and a Scoop run share the release <entry>-v<version>. A run
+    # that raced another one sees that run's release published under the tag (a
+    # draft has no readable tag). Its own draft is then spare: drop it, and add
+    # the asset to that release. Once only, as $1 says.
+    if [[ "${1:-}" != retry ]] && gh api "repos/${TAP_REPO}/releases/tags/${pub_tag}" --jq .id >/dev/null 2>&1
+    then
+      say "==> another run published ${pub_tag} meanwhile: dropping the draft release ${rid}, and adding ${a_name} to that release"
+      gh api -X DELETE "repos/${TAP_REPO}/releases/${rid}" >/dev/null ||
+        say "bump.sh: warning: could not delete the spare draft release ${rid} of ${TAP_REPO}; delete it on its releases page"
+      publish_asset retry
+      return
+    fi
+    die "uploaded ${a_name}, but could not publish the draft release ${pub_tag}: publish it on ${TAP_REPO}'s releases page"
   fi
   say "==> published ${pub_url}"
 }
@@ -528,8 +540,9 @@ bumper_shape()
     next if /^$/ || /^ / || /^@@ / || /^\\ No newline/;
     $n++;
     if ($ENV{SCOOP} eq "true") {
-      # A Scoop entry: its three JSON lines, each with or without a comma.
-      $bad++ unless /^[-+][ \t]*("version"[ \t]*:[ \t]*"[^"]*"|"url"[ \t]*:[ \t]*"https:\/\/github\.com\/21StarkCom\/homebrew-tap\/releases\/download\/[^"\/]+\/[^"\/]+"|"hash"[ \t]*:[ \t]*"[0-9a-f]{64}"),?[ \t]*$/;
+      # A Scoop entry: its three JSON lines, each with or without a comma, and
+      # with or without a CR (a manifest saved with Windows line ends).
+      $bad++ unless /^[-+][ \t]*("version"[ \t]*:[ \t]*"[^"]*"|"url"[ \t]*:[ \t]*"https:\/\/github\.com\/21StarkCom\/homebrew-tap\/releases\/download\/[^"\/]+\/[^"\/]+"|"hash"[ \t]*:[ \t]*"[0-9a-f]{64}"),?[ \t\r]*$/;
       next;
     }
     $bad++ unless /^[-+][ \t]*(version[ \t]+"[^"]*"|url[ \t]+"https:\/\/api\.github\.com\/repos\/$r\/releases\/assets\/[0-9]+",?|url[ \t]+"https:\/\/github\.com\/21StarkCom\/homebrew-tap\/releases\/download\/[^"\/]+\/[^"\/]+"|sha256[ \t]+"[0-9a-f]{64}")[ \t]*$/;
@@ -546,7 +559,8 @@ bumper_shape()
   printf '%s\n' "${tree}"
 }
 
-# Commit the rewrite on bump/<entry>-<version>, push it, and open or reuse its PR.
+# Commit the rewrite on the bump branch (bump/<entry>-<version>, or
+# bump/scoop-<entry>-<version> with --scoop), push it, and open or reuse its PR.
 publish_pr()
 {
   local scope="chore" title body tip tip_tree="" tree url found pr_marked=false pr_title="" final_title
@@ -859,18 +873,22 @@ main()
   [[ ${tag} =~ ${TAG_RE} ]] || usage_error "invalid tag ${tag}: want X.Y.Z[-pre] after an optional prefix (v1.2.3, cli-v1.2.3)"
   version="${BASH_REMATCH[2]}"
   [[ -z "${ticket}" ]] || [[ ${ticket} =~ ^STARK-[0-9]+$ ]] || usage_error "invalid --ticket ${ticket}: want STARK-<n>"
-  # A Scoop entry pins a Windows build, and only a Scoop entry does.
+  # A Scoop entry pins a Windows build, and only a Scoop entry does. The match
+  # ignores case: nocasematch, as bash 3.2 has no ${suffix,,} and the run must
+  # call no tool before its usage checks pass.
+  shopt -s nocasematch
   if ${scoop}
   then
     ${suffix_set} || suffix="windows_x64.zip"
     case "${suffix}" in
-      *darwin* | *linux*) usage_error "--scoop pins a Windows asset, but --asset-suffix ${suffix} names a macOS or Linux one" ;;
+      *darwin* | *macos* | *linux*) usage_error "--scoop pins a Windows asset, but --asset-suffix ${suffix} names a macOS or Linux one" ;;
     esac
   else
     case "${suffix}" in
       *windows*) usage_error "--asset-suffix ${suffix} names a Windows asset: only a Scoop entry pins one, with --scoop" ;;
     esac
   fi
+  shopt -u nocasematch
   [[ ${suffix} =~ ^[A-Za-z0-9._-]+$ ]] || usage_error "invalid --asset-suffix ${suffix}"
   [[ -z "${expect}" ]] || [[ ${expect} =~ ^[0-9a-f]{64}$ ]] || usage_error "invalid --expect-sha256 ${expect}: want 64 lowercase hex digits"
   if ${merge} && { ${dry_run} || ${no_pr}; }; then usage_error "--merge opens and merges a PR; it cannot go with --dry-run or --no-pr"; fi

@@ -236,9 +236,26 @@ case "$cmd" in
         ;;
       "repos/$TAP/releases/"[0-9]*)
         # Publishing a draft makes its tag readable, as on GitHub.
-        [ "$method" = PATCH ] || bad "release $path without PATCH"
         rid="${path##*/}"
         [ -f "$S/rel/$rid.tag" ] || nf
+        [ "$method" != DELETE ] || {
+          rm -f "$S/rel/$rid".*
+          exit 0
+        }
+        [ "$method" = PATCH ] || bad "release $path without PATCH or DELETE"
+        [ ! -f "$S/patch.fail" ] || {
+          echo "gh: Server Error (HTTP 500)" >&2
+          exit 1
+        }
+        # $S/race: another run published release 77 under the same tag first.
+        [ ! -f "$S/race" ] || {
+          rm "$S/race"
+          cp "$S/rel/$rid.tag" "$S/rel/77.tag"
+          : >"$S/rel/77.assets"
+          show_release 77
+          echo "gh: Validation Failed: already_exists (HTTP 422)" >&2
+          exit 1
+        }
         show_release "$rid"
         echo '{}'
         ;;
@@ -589,6 +606,8 @@ suffix_cases=(
   "demo v1.2.3 --asset-suffix demo_windows_arm64.zip --no-pr:names a Windows asset"
   "--scoop demo v1.2.3 --asset-suffix darwin_arm64.zip --dry-run:--scoop pins a Windows asset, but --asset-suffix darwin_arm64.zip names a macOS or Linux one"
   "--scoop demo v1.2.3 --asset-suffix linux_x64.zip:names a macOS or Linux one"
+  "demo v1.2.3 --asset-suffix Demo_Windows_x64.zip --dry-run:names a Windows asset"
+  "--scoop demo v1.2.3 --asset-suffix MacOS_arm64.zip --dry-run:names a macOS or Linux one"
 )
 for case in "${suffix_cases[@]}"
 do
@@ -1335,6 +1354,26 @@ check "keeps every other key, and the file stays JSON" other_keys_kept "${R}/tap
 check "changes three lines only" eval '[ "$(diff <(remote show "main:$SCOOP") "$R/tap/$SCOOP" | grep -c "^>")" = 3 ]'
 check "no commit and no PR" eval '[ "$(git -C "$R/tap" rev-parse HEAD)" = "$head_before" ] && [ "$(gh_calls "pr ")" = 0 ]'
 git -C "${R}/tap" checkout -q -- "${SCOOP}"
+
+begin "a Scoop entry: a run that loses the publish race adds its asset to the winner's release"
+scoop_rig
+win_release
+: >"${R}/gh/race"
+: >"${R}/gh/log"
+bump --scoop pubdemo v1.1.0 --no-pr
+check "exit 0" is_code 0
+check "says another run published the release" stderr_has "another run published pubdemo-v1.1.0 meanwhile: dropping the draft release 901"
+check "deletes its own spare draft" eval '[ "$(gh_calls "api -X DELETE repos/$TAP/releases/901")" = 1 ] && [ ! -f "$R/gh/rel/901.tag" ]'
+check "uploads the asset to the winner's release, and publishes nothing more" eval 'grep -q " ${WIN_ASSET}$" "$R/gh/rel/77.assets" && jq -e --arg n "$WIN_ASSET" "any(.assets[]; .name == \$n)" "$R/gh/api/repos/$TAP/releases/tags/pubdemo-v1.1.0.json" >/dev/null && [ "$(gh_calls "api -X PATCH")" = 1 ]'
+check "pins the url of that release in the checkout" eval '[ "$(jq -r .url "$R/tap/$SCOOP")" = "${PUB_DL}/pubdemo-v1.1.0/${WIN_ASSET}" ]'
+git -C "${R}/tap" checkout -q -- "${SCOOP}"
+: >"${R}/gh/log"
+add_release 21StarkCom/pubdemo v1.1.1 711 pubdemo_1.1.1_windows_x64.zip --bytes "${work}/win.zip"
+# A PATCH that fails with no other release under the tag still stops the run.
+: >"${R}/gh/patch.fail"
+bump --scoop pubdemo v1.1.1 --no-pr
+check "a publish that fails for another reason stops the run, and keeps the draft" eval 'is_code 1 && stderr_has "could not publish the draft release pubdemo-v1.1.1" && [ "$(gh_calls "api -X DELETE")" = 0 ]'
+rm -f "${R}/gh/patch.fail"
 
 begin "a Scoop entry: --merge --scoop gates the bump as any other"
 scoop_rig
