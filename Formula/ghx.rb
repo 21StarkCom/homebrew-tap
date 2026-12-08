@@ -5,9 +5,9 @@ class Ghx < Formula
   desc "GitHub work CLI: pull requests, CI, Actions runs, cleanup and fleet repos"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/github-extended
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-v0.43.0/ghx_0.43.0_darwin_arm64.zip"
-  version "0.43.0"
-  sha256 "cef966ca130bfb0db5fa3e83ff3626bd9cc2589ea1efec87141d5fa19bbc8550"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-v0.44.0/ghx_0.44.0_darwin_arm64.zip"
+  version "0.44.0"
+  sha256 "2f18df49119373733b6edb70c8ffafd83fc1ada8d2531e07d29933865f28b57b"
 
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
