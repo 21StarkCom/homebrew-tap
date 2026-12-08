@@ -1,10 +1,10 @@
 {
     "##": "Source release repo: 21StarkCom/github-extended",
-    "version": "0.44.1",
+    "version": "0.45.0",
     "description": "GitHub work CLI: pull requests, CI, Actions runs, cleanup and fleet repos",
     "homepage": "https://github.com/21StarkCom/homebrew-tap",
     "license": "Proprietary",
-    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-v0.44.1/ghx_0.44.1_windows_x64.zip",
-    "hash": "6e4ef6f13ee984e794f999833b772110102d6f68c495b459fe74a851c6d41a8e",
+    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/ghx-v0.45.0/ghx_0.45.0_windows_x64.zip",
+    "hash": "310ad932bed0aca0b20533d19116ab0ddf59f49f4a51dffab28fb0de09470ce7",
     "bin": "ghx.exe"
 }
