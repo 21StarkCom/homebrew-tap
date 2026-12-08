@@ -5,12 +5,12 @@ Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew
 `brew install`: 24 formulae for the CLIs and 4 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus eight `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box and idun's two apps
-(`idun-linux` and `valkyrie-linux`), and one Scoop manifest, ghx's Windows x64 build
+(`idun-linux` and `valkyrie-linux`), and two Scoop manifests, the Windows x64 builds of ghx and ticketctl
 ([Windows, through Scoop](#windows-through-scoop)). Every entry is [public](#public-entries): it downloads from a
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Every entry installs today; 35 of the 37 are re-pinned on each release
+**Status:** active. Every entry installs today; 36 of the 38 are re-pinned on each release
 of their source repo, and the other two are named under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
@@ -58,8 +58,8 @@ scoop update <entry>
 
 Homebrew, the mirror and idavoll's installer read only `Formula/` and `Casks/`, so they never
 see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
-[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds one manifest today,
-`bucket/ghx.json` (see [ghx](#ghx)).
+[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds two manifests today,
+`bucket/ghx.json` (see [ghx](#ghx)) and `bucket/ticketctl.json` (see [ticketctl](#ticketctl)).
 
 ## Entries
 
@@ -102,6 +102,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `idavoll` (cask) | cask | [idavoll](https://github.com/21StarkCom/idavoll) | `Idavoll.app`, `/usr/local/bin/idavoll`, from the release's `.pkg` | Go CLI in an Electron app | Developer ID + notarized + stapled `.pkg` | 13 (Ventura) |
 | `mimir` (cask) | cask | [mimir](https://github.com/21StarkCom/mimir) | `Mimir.app`, `mimir` | Swift app | Developer ID + notarized + stapled | 26 (Tahoe) |
 | `ghx` (Scoop) | Scoop manifest | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx.exe` | `bun build --compile` | none | none: Windows x64 |
+| `ticketctl` (Scoop) | Scoop manifest | [tracker-control](https://github.com/21StarkCom/tracker-control) | `ticketctl.exe` | Go | none | none: Windows x64 |
 
 "any" means the entry declares no macOS floor beyond Apple Silicon. In the Signing column,
 "ad-hoc" is the linker's own signature, new on each build. "Ad hoc once installed" means that
@@ -651,6 +652,17 @@ The zip is the Developer-ID-signed + notarized `ticketctl` binary. It ships in t
 alfred's. Each Jira write needs `TYR_JIRA_ISSUE_WRITES_ENABLE=1`, and each ClickUp write
 `TYR_CLICKUP_TASK_WRITES_ENABLE=1`.
 
+On Windows x64, through [Scoop](#windows-through-scoop):
+
+```powershell
+scoop bucket add 21stark https://github.com/21StarkCom/homebrew-tap
+scoop install 21stark/ticketctl
+```
+
+The Scoop manifest `bucket/ticketctl.json` installs `ticketctl.exe`, which
+`scripts/release-darwin.sh` cross-compiles beside the macOS one from the `v*` tag. Nothing
+signs it (no Authenticode certificate): Scoop checks the zip against the manifest's `hash`.
+
 ## tyr
 
 ```sh
@@ -863,7 +875,7 @@ loads only when named in full.
 |---|---|
 | `Formula/` | One Ruby formula per CLI, plus eight `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`), their tools' Linux builds. |
 | `Casks/` | One cask per GUI app. The idavoll cask is in `Casks/i/`, which idavoll's installer does not read. |
-| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json` today): the tap is also a Scoop bucket. |
+| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json` and `ticketctl.json` today): the tap is also a Scoop bucket. |
 | `formula_renames.json` | Homebrew's map of renamed formulae: `njord` → `ghx`, `njord-linux` → `ghx-linux`, `hermod` → `muxctl`, `hermod-linux` → `muxctl-linux`, `utgard` → `box`, `utgard-linux` → `box-linux`. |
 | `scripts/bump.sh` | The bumper: re-pins one entry to a published release and opens the PR. `--help` is its reference. |
 | `scripts/test-bump.sh` | The bumper's tests, against a bare remote and a stubbed `gh`. |
@@ -994,7 +1006,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `sonar` | sonar | `.github/workflows/release.yml` `bump-tap` | GitHub Actions |
 | `sonar-linux` | sonar | `.github/workflows/release.yml` `bump-tap` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
 | `stark-statusline` | idavoll | `statusline/release.sh` (`make statusline-release STATUSLINE_VERSION=X.Y.Z`), for a `statusline-v*` tag | the operator's Mac |
-| `ticketctl` | ticketctl | `scripts/release-darwin.sh`, for a `v*` tag (`--asset-suffix ticketctl_v<version>_darwin_arm64.zip`) | the signing Mac |
+| `ticketctl` | tracker-control | `scripts/release-darwin.sh`, for a `v*` tag (`--asset-suffix ticketctl_v<version>_darwin_arm64.zip`) | the signing Mac |
 | `tyr` | tyr | none: tyr is library-only and ships no binary, so the formula stays on its last CLI release | — |
 | `urd` | urd | `scripts/release.sh`, after its tag's `.github/workflows/release.yml` publishes | the devbox |
 | `urd-linux` | urd | `scripts/release.sh` (`--asset-suffix linux_amd64.zip`) | the devbox |
@@ -1007,8 +1019,9 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `idavoll` (cask) | idavoll | the Mac release steps in `mac/README.md`, after the publish of a `mac-v*` tag (`--asset-suffix .pkg`) | the operator's Mac |
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 | `ghx` (Scoop) | github-extended | `scripts/release-darwin.sh ghx` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
+| `ticketctl` (Scoop) | tracker-control | `scripts/release-darwin.sh` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 
-agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, ticketctl's, slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
+agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
