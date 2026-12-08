@@ -8,9 +8,9 @@ class Floorplan < Formula
   desc "C4 design tool of the 21Stark fleet, built on LikeC4"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/floorplan
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/floorplan-v0.25.1/floorplan_0.25.1_darwin_arm64.zip"
-  version "0.25.1"
-  sha256 "209207c7cc1255df0d834a48089f6fa4bf4083a3dd99724c4b6a5f6966b42620"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/floorplan-v0.25.2/floorplan_0.25.2_darwin_arm64.zip"
+  version "0.25.2"
+  sha256 "37da0424a4c167ea318931d14d5033fd62d7aa027a041a51827e9e8375985f59"
 
   depends_on arch: :arm64 # the zip vendors darwin-arm64 native prebuilds (esbuild, rollup, …)
   depends_on :macos
