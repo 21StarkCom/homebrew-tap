@@ -84,7 +84,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `muxctl-linux` | formula | [mux-control](https://github.com/21StarkCom/mux-control) | `muxctl`, `hermod` (a link to `muxctl`) | `bun build --compile` | none | none: Linux x86_64 |
 | `odinctl` | formula | [odin](https://github.com/21StarkCom/odin) | `odinctl`, `odin` | node ESM tree | Developer ID + notarized `odin-face` and `desk`; its `claude` is Anthropic-signed | any |
 | `plume` | formula | [plume](https://github.com/21StarkCom/plume) | `plume`, `plume-*` | Go | ad-hoc | any |
-| `slackctl` | formula | [slackctl](https://github.com/21StarkCom/slackctl) | `slackctl` | Go | Developer ID + notarized | any |
+| `slackctl` | formula | [slack-client](https://github.com/21StarkCom/slack-client) | `slackctl` | Go | Developer ID + notarized | any |
 | `sleipnir` | formula | [sleipnir](https://github.com/21StarkCom/sleipnir) | `slp`, `sleipnir`, `huginn`, `sleipnir-mcp` | minified Bun bundles | Developer ID + notarized native modules in the zip; ad hoc once installed | any |
 | `sonar` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | ad-hoc | any |
 | `sonar-linux` | formula | [sonar](https://github.com/21StarkCom/sonar) | `sonar` | Go | none | none: Linux x86_64 |
@@ -535,7 +535,7 @@ tarball only. That build carries Go's linker **ad-hoc** signature, not a Develop
 
 ## slackctl
 
-The [`slackctl`](https://github.com/21StarkCom/slackctl) CLI: the Slack Lists calls of the
+The [`slackctl`](https://github.com/21StarkCom/slack-client) CLI: the Slack Lists calls of the
 fleet's tools on the command line. It calls tyr's Slack package (`tyr/slack`), as `frigg`'s
 Slack capabilities do, and each List command takes and prints the JSON of the same
 `frigg invoke` capability. Evinced engineers install it from the mirror, `GetEvinced/tap`.
@@ -552,7 +552,7 @@ slackctl auth test --json
 ```
 
 The zip holds the Developer-ID-signed + notarized `slackctl` binary and its README, from
-slackctl's `v*` release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
+slack-client's `v*` release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
 and the `WRITE` pair) wins over the config file's command. Each List write needs
 `TYR_SLACK_LIST_WRITES_ENABLE=1`, and `list delete` also needs `TYR_SLACK_LIST_DELETE_ENABLE=1`.
 
@@ -1001,7 +1001,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `muxctl-linux` | mux-control | `ts/scripts/release-darwin.sh` (`--asset-suffix linux_x64.zip`) | the signing Mac |
 | `odinctl` | odin | `scripts/release-odinctl.sh`, for an `odinctl-v*` tag | the signing Mac |
 | `plume` | plume | `.github/workflows/release.yml` | GitHub Actions |
-| `slackctl` | slackctl | `scripts/release-darwin.sh`, for a `v*` tag | the signing Mac |
+| `slackctl` | slack-client | `scripts/release-darwin.sh`, for a `v*` tag | the signing Mac |
 | `sleipnir` | sleipnir | `scripts/release-darwin.sh` | the signing Mac |
 | `sonar` | sonar | `.github/workflows/release.yml` `bump-tap` | GitHub Actions |
 | `sonar-linux` | sonar | `.github/workflows/release.yml` `bump-tap` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
@@ -1021,7 +1021,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `ghx` (Scoop) | github-extended | `scripts/release-darwin.sh ghx` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 | `ticketctl` (Scoop) | tracker-control | `scripts/release-darwin.sh` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 
-agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slackctl's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
+agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slack-client's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
