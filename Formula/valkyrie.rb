@@ -2,7 +2,7 @@
 
 # Signed (Developer ID) + notarized macOS build of valkyrie, the agent-launcher CLI from the idun repo.
 class Valkyrie < Formula
-  desc "Agent launchers: Claude Code and Codex sessions in tabs and worktrees"
+  desc "Agent launchers: Claude Code, Codex and agy sessions in tabs and worktrees"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
   url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.33.0/valkyrie_0.33.0_darwin_arm64.zip"
