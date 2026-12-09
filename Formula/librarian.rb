@@ -9,9 +9,9 @@ class Librarian < Formula
   desc "Atlas vault librarian: answers questions from the vaults (CLI, MCP, daemon)"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/atlas
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/librarian-v0.48.0/librarian_0.48.0_darwin_arm64.zip"
-  version "0.48.0"
-  sha256 "538ce25ffc32230dda0c27ab614e4bcecd311c31e39f063bb11651aab5516ead"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/librarian-v0.49.0/librarian_0.49.0_darwin_arm64.zip"
+  version "0.49.0"
+  sha256 "a7cc806e96bb56331f9a36d70f19247979f55102dff378cf71f2598ce0439a96"
 
   # The librarian's tools run `brain`. Tap-qualified: a bare name resolves to homebrew/core first,
   # and is ambiguous when another tap ships a `brain`.
