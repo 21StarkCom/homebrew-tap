@@ -7,9 +7,9 @@ class Slackctl < Formula
   desc "Slack Lists CLI over tyr's Slack package"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/slack-client
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/slackctl-v0.1.0/slackctl_v0.1.0_darwin_arm64.zip"
-  version "0.1.0"
-  sha256 "87c19ca2230715659dc8428017359494865de1e45964798639fded120f3c26e1"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/slackctl-v0.2.0/slackctl_v0.2.0_darwin_arm64.zip"
+  version "0.2.0"
+  sha256 "ffc7913d372ae5d11d930516df887edda3d7a3ec2a93f8cc84a78d9646a672b6"
 
   depends_on arch: :arm64
   depends_on :macos
