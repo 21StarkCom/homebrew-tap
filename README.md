@@ -535,26 +535,36 @@ tarball only. That build carries Go's linker **ad-hoc** signature, not a Develop
 
 ## slackctl
 
-The [`slackctl`](https://github.com/21StarkCom/slack-client) CLI: the Slack Lists calls of the
-fleet's tools on the command line. It calls tyr's Slack package (`tyr/slack`), as `frigg`'s
-Slack capabilities do, and each List command takes and prints the JSON of the same
-`frigg invoke` capability. Evinced engineers install it from the mirror, `GetEvinced/tap`.
-It is not the `slackctl` of stark-slack-indexer's `cli/`, a different tool with the same
-command name: keep only one of the two on your `PATH`.
+The [`slackctl`](https://github.com/21StarkCom/slack-client) Slack client for the terminal. It
+calls tyr's Slack package (`tyr/slack`), as `frigg`'s Slack capabilities do. Bare `slackctl` in
+a terminal opens a TUI that reads and writes Slack as you. Its CLI runs each `frigg slack` verb
+but `scim`, plus `auth test` and the `list` verbs, for scripts and agents: `slackctl --help`
+lists each verb, its gate and its notes. Evinced engineers install it from the mirror,
+`GetEvinced/tap`. It is not the `slackctl` of meridian's `slack/cli/` (`21StarkCom/meridian`;
+before that, the archived `stark-slack-indexer`'s `cli/`), a TypeScript tool with the same
+command name: keep only one of the two on your `PATH` (`slackctl doctor` checks it).
 
 ```sh
 brew install 21StarkCom/tap/slackctl
-slackctl version
-# once: write ~/.config/slackctl/config.toml (SLACKCTL_CONFIG names another), commands, never tokens:
+slackctl config init  # once: writes ~/.config/slackctl/config.toml (mode 0600), never over a file
+# put your two token commands in the file, commands, never tokens:
 #   read_token_command = "mimir get <item id> user_oauth_token"
 #   write_token_command = "mimir get <item id> user_oauth_token"
-slackctl auth test --json
+slackctl doctor       # checks the file, the tokens, the scopes, the gates and PATH; sends no write
 ```
 
-The zip holds the Developer-ID-signed + notarized `slackctl` binary and its README, from
-slack-client's `v*` release. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
-and the `WRITE` pair) wins over the config file's command. Each List write needs
-`TYR_SLACK_LIST_WRITES_ENABLE=1`, and `list delete` also needs `TYR_SLACK_LIST_DELETE_ENABLE=1`.
+The `[gates]` table of `~/.config/slackctl/config.toml` (`SLACKCTL_CONFIG` names another file)
+opens each write: a gate opens only on `"1"`, and `config init` writes each gate closed. A
+non-empty gate variable in the shell (`TYR_SLACK_LIST_WRITES_ENABLE` for `list_writes`) wins
+over its key in the table. The TUI's writes take `user_writes` (a post, a reply, a reaction, a
+mark read) and `user_delete` (the delete of your own message), not `writes`. Each `list` verb
+takes `list_writes`, and `list delete` also takes `list_delete`. A `frigg slack` write verb
+(`send`, `reaction add`, …) also needs exactly one of `--confirm` and `--dry-run`. A token from
+tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`, and the `WRITE` pair) wins
+over the config file's command. The TUI and `search` need a user token (`xoxp-`) as the read
+token. The TUI writes only when the write token is a user token of the same user; else it opens
+read-only. The zip holds the Developer-ID-signed + notarized `slackctl` binary and its README,
+from slack-client's `v*` release.
 
 ## sleipnir
 
