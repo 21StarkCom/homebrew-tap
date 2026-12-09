@@ -540,9 +540,9 @@ calls tyr's Slack package (`tyr/slack`), as `frigg`'s Slack capabilities do. Bar
 a terminal opens a TUI that reads and writes Slack as you. Its CLI runs each `frigg slack` verb
 but `scim`, plus `auth test` and the `list` verbs, for scripts and agents: `slackctl --help`
 lists each verb, its gate and its notes. Evinced engineers install it from the mirror,
-`GetEvinced/tap`. It is not the `slackctl` of meridian's `slack/` package
-(`21StarkCom/meridian`), a TypeScript tool with the same command name: keep only one of the two
-on your `PATH` (`slackctl doctor` checks it).
+`GetEvinced/tap`. It is not the `slackctl` of meridian's `slack/cli/` (`21StarkCom/meridian`;
+before that, the archived `stark-slack-indexer`'s `cli/`), a TypeScript tool with the same
+command name: keep only one of the two on your `PATH` (`slackctl doctor` checks it).
 
 ```sh
 brew install 21StarkCom/tap/slackctl
@@ -556,10 +556,15 @@ slackctl doctor       # checks the file, the tokens, the scopes, the gates and P
 The `[gates]` table of `~/.config/slackctl/config.toml` (`SLACKCTL_CONFIG` names another file)
 opens each write: a gate opens only on `"1"`, and `config init` writes each gate closed. A
 non-empty gate variable in the shell (`TYR_SLACK_LIST_WRITES_ENABLE` for `list_writes`) wins
-over its key in the table. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or
-`TYR_SLACK_READ_TOKEN`, and the `WRITE` pair) wins over the config file's command. The TUI and
-`search` need a user token (`xoxp-`). The zip holds the Developer-ID-signed + notarized
-`slackctl` binary and its README, from slack-client's `v*` release.
+over its key in the table. The TUI's writes take `user_writes` (a post, a reply, a reaction, a
+mark read) and `user_delete` (the delete of your own message), not `writes`. Each `list` verb
+takes `list_writes`, and `list delete` also takes `list_delete`. A `frigg slack` write verb
+(`send`, `reaction add`, …) also needs exactly one of `--confirm` and `--dry-run`. A token from
+tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`, and the `WRITE` pair) wins
+over the config file's command. The TUI and `search` need a user token (`xoxp-`) as the read
+token. The TUI writes only when the write token is a user token of the same user; else it opens
+read-only. The zip holds the Developer-ID-signed + notarized `slackctl` binary and its README,
+from slack-client's `v*` release.
 
 ## sleipnir
 
