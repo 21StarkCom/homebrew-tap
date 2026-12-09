@@ -5,9 +5,9 @@ class Valkyrie < Formula
   desc "Agent launchers: Claude Code and Codex sessions in tabs and worktrees"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.32.1/valkyrie_0.32.1_darwin_arm64.zip"
-  version "0.32.1"
-  sha256 "539cdeec6539e670dcd8cae69f383546ae4f3f2633fdf29b0e72f5d6f0c8c289"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.33.0/valkyrie_0.33.0_darwin_arm64.zip"
+  version "0.33.0"
+  sha256 "6268c0072a9660476cd9eee3f325d84220e45f935eea68be4f9f837ca0fb8fae"
 
   # valkyrie runs `muxctl` to open, name and read each cmux tab, and the agents it launches run it
   # too. Tap-qualified: a bare name resolves to homebrew/core first, and is ambiguous when another
