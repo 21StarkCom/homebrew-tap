@@ -5,7 +5,7 @@
 # Formula/valkyrie.rb is the macOS build. idun's release-darwin.sh cross-compiles it
 # (idun docs/specs/vm-app.md, "The Linux release").
 class ValkyrieLinux < Formula
-  desc "Agent launchers for Claude Code and Codex, Linux x86_64 build"
+  desc "Agent launchers for Claude Code, Codex and agy, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
   url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-linux-v0.33.0/valkyrie_0.33.0_linux_x64.zip"
