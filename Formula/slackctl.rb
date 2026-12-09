@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-# Signed (Developer ID) + notarized macOS build of slackctl: the Slack Lists calls
-# of tyr's Slack package, on the command line. Its config is config.toml under
-# ~/.config/slackctl (SLACKCTL_CONFIG names another): token commands, never tokens.
+# Signed (Developer ID) + notarized macOS build of slackctl: a Slack client for the
+# terminal, a TUI and CLI verbs on tyr's Slack package. Its config is config.toml under
+# ~/.config/slackctl (SLACKCTL_CONFIG names another): token commands and write gates, never tokens.
 class Slackctl < Formula
-  desc "Slack Lists CLI over tyr's Slack package"
+  desc "Slack client for the terminal, TUI and CLI, on tyr's Slack package"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/slack-client
   url "https://github.com/21StarkCom/homebrew-tap/releases/download/slackctl-v0.2.0/slackctl_v0.2.0_darwin_arm64.zip"
