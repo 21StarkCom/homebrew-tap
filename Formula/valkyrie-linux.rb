@@ -8,9 +8,9 @@ class ValkyrieLinux < Formula
   desc "Agent launchers for Claude Code and Codex, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-linux-v0.32.1/valkyrie_0.32.1_linux_x64.zip"
-  version "0.32.1"
-  sha256 "fa9bffce33de9b94cc5e8ed1d47b1ac8839d89643d78f6bf5aed3c195bb0de95"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-linux-v0.33.0/valkyrie_0.33.0_linux_x64.zip"
+  version "0.33.0"
+  sha256 "9dbfa657cd1515a2a24711b74628d58105ca336af38bbe69551234bc64a24975"
 
   # valkyrie drives tmux itself, but the agents it launches run `muxctl` (`msg`, `rename`,
   # `poison-pill`); muxctl-linux installs that `muxctl`.
