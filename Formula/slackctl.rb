@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # Signed (Developer ID) + notarized macOS build of slackctl: a Slack client for the
-# terminal, a TUI and CLI verbs on tyr's Slack package. Its config is config.toml under
+# terminal on tyr's Slack package: a TUI of two tabs (Chat, Capabilities), CLI verbs, and
+# `slackctl invoke` for each capability of tyr/slack/caps. Its config is config.toml under
 # ~/.config/slackctl (SLACKCTL_CONFIG names another): token commands and write gates, never tokens.
 class Slackctl < Formula
   desc "Slack client for the terminal, TUI and CLI, on tyr's Slack package"
