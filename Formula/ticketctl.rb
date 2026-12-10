@@ -9,9 +9,9 @@ class Ticketctl < Formula
   desc "Ticket CLI for Jira and ClickUp, built from alfred's ticket code"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/tracker-control
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.109.0/ticketctl_v0.109.0_darwin_arm64.zip"
-  version "0.109.0"
-  sha256 "c1277083595ce22ed75ab1fb404ea15a3ba2df77fa033613107dc6b28f389ec7"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.110.0/ticketctl_v0.110.0_darwin_arm64.zip"
+  version "0.110.0"
+  sha256 "be46c48843ea7e8536c7ea11df6af5225c4dc1762a459ab98873829f022a16c1"
 
   depends_on arch: :arm64
   depends_on :macos
