@@ -11,11 +11,11 @@ cask "goldfinger" do
   # version / url / sha256 are release-specific and rewritten when goldfinger's release
   # calls the bumper (the README's caller table), which publishes the zip as a release of
   # this tap — do not hand-edit them. The real sha256 keeps every download checked.
-  version "0.22.0"
-  sha256 "c6f672e557d91833ae1b5d8dd7c69b681b18f7bbd756ed7cdfaa2bb207cf7cd0"
+  version "0.23.0"
+  sha256 "0aa9b0d773f5495f6a6752d1c9b9a469cd451b9ff6ab1b825b3135fd931e429e"
 
   # Source release repo: 21StarkCom/goldfinger
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/goldfinger-v0.22.0/Goldfinger_0.22.0_darwin_arm64.zip"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/goldfinger-v0.23.0/Goldfinger_0.23.0_darwin_arm64.zip"
   name "Goldfinger"
   desc "Background computer use for agents: operate native apps without taking focus"
   homepage "https://github.com/21StarkCom/homebrew-tap"
