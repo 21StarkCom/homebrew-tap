@@ -12,9 +12,9 @@ class Sleipnir < Formula
   desc "Drive dedicated, persistent Chrome profiles for ad-hoc agent tasks"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/sleipnir
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.128.0/sleipnir_0.128.0_darwin_arm64.zip"
-  version "0.128.0"
-  sha256 "b2ad6db4c6c470b888bb0d26f8685425ddcbd1ac2b7308e9af7fdcc80d09b84f"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.129.0/sleipnir_0.129.0_darwin_arm64.zip"
+  version "0.129.0"
+  sha256 "f43e56ac0dd15d4a99cf880d1c68359c527182cd39e2b1ae5584fecc4f3d831d"
 
   depends_on arch: :arm64 # the zip ships only the darwin-arm64 bare-fs, bare-path and bare-url prebuilds
   depends_on "bun" # Bun runs the zip's minified bundles, which Bun's bundler built for Bun
@@ -273,11 +273,13 @@ class Sleipnir < Formula
       switch reloads the extension, ending whatever it was running. `slp huginn list`,
       `huginn secrets list` and Huginn Scan's popup say when it is off.
 
-      Restart MCP clients after every `brew upgrade 21StarkCom/tap/sleipnir`: a running
-      sleipnir-mcp starts each tool call from the keg the upgrade removed. After
-      `brew upgrade bun` (or a `brew upgrade` that upgrades it), restart an MCP client still
-      running a sleipnir-mcp from sleipnir 0.12.2 or earlier (later versions run tool calls
-      through #{formula_opt_bin("bun")}/bun).
+      Restart MCP clients once after `brew upgrade 21StarkCom/tap/sleipnir` to 0.129.0: a
+      running sleipnir-mcp from 0.128.0 or earlier starts each tool call from the keg the
+      upgrade removed. From 0.129.0 on, a running sleipnir-mcp runs the new keg's CLI once
+      its own keg is gone, so later upgrades need no restart. After `brew upgrade bun` (or a
+      `brew upgrade` that upgrades it), restart an MCP client still running a sleipnir-mcp
+      from sleipnir 0.12.2 or earlier (later versions run tool calls through
+      #{formula_opt_bin("bun")}/bun).
 
       A journey script exported from a Homebrew sleipnir 0.12.2 or earlier imports that
       version's keg, which `brew upgrade 21StarkCom/tap/sleipnir` cleans up: after upgrading
