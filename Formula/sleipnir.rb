@@ -273,11 +273,13 @@ class Sleipnir < Formula
       switch reloads the extension, ending whatever it was running. `slp huginn list`,
       `huginn secrets list` and Huginn Scan's popup say when it is off.
 
-      Restart MCP clients after every `brew upgrade 21StarkCom/tap/sleipnir`: a running
-      sleipnir-mcp starts each tool call from the keg the upgrade removed. After
-      `brew upgrade bun` (or a `brew upgrade` that upgrades it), restart an MCP client still
-      running a sleipnir-mcp from sleipnir 0.12.2 or earlier (later versions run tool calls
-      through #{formula_opt_bin("bun")}/bun).
+      Restart MCP clients once after `brew upgrade 21StarkCom/tap/sleipnir` to 0.129.0: a
+      running sleipnir-mcp from 0.128.0 or earlier starts each tool call from the keg the
+      upgrade removed. From 0.129.0 on, a running sleipnir-mcp runs the new keg's CLI once
+      its own keg is gone, so later upgrades need no restart. After `brew upgrade bun` (or a
+      `brew upgrade` that upgrades it), restart an MCP client still running a sleipnir-mcp
+      from sleipnir 0.12.2 or earlier (later versions run tool calls through
+      #{formula_opt_bin("bun")}/bun).
 
       A journey script exported from a Homebrew sleipnir 0.12.2 or earlier imports that
       version's keg, which `brew upgrade 21StarkCom/tap/sleipnir` cleans up: after upgrading
