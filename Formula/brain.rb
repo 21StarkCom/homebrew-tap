@@ -13,9 +13,9 @@ class Brain < Formula
   desc "Atlas CLI — the second-brain engine (ingest, index, retrieve, review)"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/atlas
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/brain-v0.38.0/brain_0.38.0_darwin_arm64.zip"
-  version "0.38.0"
-  sha256 "063aeb5be47a7db4c1fe9bade5a31619ba9a1e5ac6bab0d8b6580c07e6c3c4ff"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/brain-v0.39.0/brain_0.39.0_darwin_arm64.zip"
+  version "0.39.0"
+  sha256 "778b979f068cd97840c17245f7b3a16b0bb562bdf487dbaf09f16cdb5b7aba4c"
 
   depends_on arch: :arm64 # ships signed arm64 native modules (lancedb, better-sqlite3)
   depends_on :macos
