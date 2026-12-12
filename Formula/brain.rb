@@ -36,12 +36,14 @@ class Brain < Formula
   end
 
   service do
-    # Every 600 s, sync every registry vault. A vault whose entry sets `track` is first
-    # fast-forwarded to that branch; a refused fast-forward skips that vault's sync. launchd
-    # starts no second run while one is still going.
-    run [opt_bin/"brain", "vaults", "sync", "--pull"]
-    run_type :interval
-    interval 600
+    # Once a day at 02:30, get the latest of every vault (brain 0.37.0 or later): fast-forward
+    # each vault's clone from origin, then sync it. A clone the operator works in moves only
+    # when it is clean; else the run skips its pull and still syncs it. A Mac that sleeps at
+    # 02:30 runs the job when it wakes. No run at load, so the job runs once a day.
+    run [opt_bin/"brain", "vaults", "pull"]
+    run_type :cron
+    cron "30 2 * * *"
+    run_at_load false
     # Nobody waits on this job, so launchd may throttle its CPU and I/O.
     process_type :background
     # A LaunchAgent's default PATH lacks /opt/homebrew/bin, so brain's `git` would be /usr/bin's.

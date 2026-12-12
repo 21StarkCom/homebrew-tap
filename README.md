@@ -218,7 +218,7 @@ vault, and run the review/housekeep surfaces.
 
 ```sh
 brew install 21StarkCom/tap/brain
-brew services start brain    # runs `brain vaults sync --pull` every 10 minutes
+brew services start brain    # runs `brain vaults pull` once a day at 02:30
 ```
 
 Unlike the single-binary CLIs, `brain` is **node ESM** inside a pnpm monorepo, so the
@@ -236,10 +236,11 @@ offline-**stapled**, so it's online-notarized — moot under Homebrew, which ins
 formula's files without the quarantine xattr.
 Released from `cli-v*` tags, parallel to the desktop app's `desktop-v*`.
 
-Its `service do` block is an interval job, not a daemon: launchd runs
-`brain vaults sync --pull` when the service loads (at `brew services start` and at
-each login) and then every 600 s, as a background process, so each registry vault whose entry
-sets `track` follows its branch on its own. It uses Homebrew's standard service `PATH`,
+Its `service do` block is a calendar job, not a daemon: launchd runs
+`brain vaults pull` once a day at 02:30 (a Mac asleep then runs it when it wakes), and not
+at load, as a background process. Each run gets the latest of every vault: it fast-forwards
+each vault's clone from `origin` (a clone the operator works in only when it is clean), then
+syncs the vault. It needs brain 0.37.0 or later. It uses Homebrew's standard service `PATH`,
 because a LaunchAgent's default `PATH` lacks `/opt/homebrew/bin`, where Homebrew's `git`
 lives. Each run appends one summary line per vault to
 `~/.local/state/atlas/logs/vaults-sync-service.log`; brain's own log records each run's
