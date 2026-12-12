@@ -29,6 +29,25 @@ cask "goldfinger" do
   # start nothing.
   binary "#{appdir}/Goldfinger.app/Contents/MacOS/goldfinger"
 
+  # Each install and upgrade links the agent skills the app ships into ~/.claude/skills and
+  # ~/.agents/skills (`goldfinger skill install`, goldfinger's contract/api.md), so a skill that a
+  # new version adds reaches the agents with it; the installer package's postinstall does the same.
+  # It sends nothing to the daemon and starts none. Homebrew runs the step in its sandbox, whose
+  # HOME is a temporary folder: an empty HOME makes goldfinger read the account's home instead, and
+  # `writable_paths` opens the two folders the links go in (made when missing, as `skill install`
+  # makes them). Homebrew drops CLAUDE_CONFIG_DIR, so a person who sets it runs
+  # `goldfinger skill install` again. A failure here fails no install.
+  postflight_steps do
+    run "Goldfinger.app/Contents/MacOS/goldfinger",
+        base:           :appdir,
+        args:           ["skill", "install"],
+        env:            { "HOME" => "" },
+        must_succeed:   false,
+        print_stdout:   true,
+        writable_paths: [".claude", ".agents"],
+        writable_base:  :home
+  end
+
   # `brew upgrade` quits the old daemon and Goldfinger Control, its menu bar helper, then reopens
   # each running one by bundle id (`open -b`); the app serves as the new daemon. On a Mac holding
   # other copies with the daemon's id (dev builds), LaunchServices may reopen one of those instead:
