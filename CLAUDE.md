@@ -146,7 +146,7 @@ scripts/mirror.sh --dry-run
 - Keep `# frozen_string_literal: true` and a blank line as an entry's first two lines: the copy puts its marker line after them.
 - Name another fleet entry only as `21StarkCom/tap/<entry>`, which the copy renames to `GetEvinced/tap/<entry>`.
 - An entry that names an excluded one (`21StarkCom/tap/alfred`) must be excluded too: `mirror.sh` fails it until it is.
-- Mimir's item `GitHub App - 21stark-tap-mirror` holds the key of record of the mirror's GitHub App.
+- Mimir's item `GitHub App - 21stark-tap-mirror` (Share Key `mimir-ptr-809-0c0`) holds the key of record of the mirror's GitHub App. Read it by its Share Key, never by its name.
 
 ## CI
 
