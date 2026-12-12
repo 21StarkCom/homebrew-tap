@@ -5,7 +5,7 @@ Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew
 `brew install`: 24 formulae for the CLIs and 4 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus eight `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box and idun's two apps
-(`idun-linux` and `valkyrie-linux`), and two Scoop manifests, the Windows x64 builds of ghx and ticketctl
+(`idun-linux` and `valkyrie-linux`), and three Scoop manifests, the Windows x64 builds of ghx, ticketctl and valkyrie
 ([Windows, through Scoop](#windows-through-scoop)). Every entry is [public](#public-entries): it downloads from a
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
@@ -58,8 +58,9 @@ scoop update <entry>
 
 Homebrew, the mirror and idavoll's installer read only `Formula/` and `Casks/`, so they never
 see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
-[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds two manifests today,
-`bucket/ghx.json` (see [ghx](#ghx)) and `bucket/ticketctl.json` (see [ticketctl](#ticketctl)).
+[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds three manifests today,
+`bucket/ghx.json` (see [ghx](#ghx)), `bucket/ticketctl.json` (see [ticketctl](#ticketctl)) and
+`bucket/valkyrie.json` (see [valkyrie](#valkyrie)).
 
 ## Entries
 
@@ -103,6 +104,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `mimir` (cask) | cask | [mimir](https://github.com/21StarkCom/mimir) | `Mimir.app`, `mimir` | Swift app | Developer ID + notarized + stapled | 26 (Tahoe) |
 | `ghx` (Scoop) | Scoop manifest | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx.exe` | `bun build --compile` | none | none: Windows x64 |
 | `ticketctl` (Scoop) | Scoop manifest | [tracker-control](https://github.com/21StarkCom/tracker-control) | `ticketctl.exe` | Go | none | none: Windows x64 |
+| `valkyrie` (Scoop) | Scoop manifest | [idun](https://github.com/21StarkCom/idun) | `valkyrie.exe` | `bun build --compile` | none | none: Windows x64 |
 
 "any" means the entry declares no macOS floor beyond Apple Silicon. In the Signing column,
 "ad-hoc" is the linker's own signature, new on each build. "Ad hoc once installed" means that
@@ -765,6 +767,19 @@ brew install 21StarkCom/tap/valkyrie-linux
 is (see [muxctl](#muxctl)). It depends on `muxctl-linux`: valkyrie drives tmux itself there, but
 the agents it launches run `muxctl` (`msg`, `rename`, `poison-pill`).
 
+On Windows x64, through [Scoop](#windows-through-scoop):
+
+```powershell
+scoop bucket add 21stark https://github.com/21StarkCom/homebrew-tap
+scoop install 21stark/valkyrie
+```
+
+The Scoop manifest `bucket/valkyrie.json` installs `valkyrie.exe`, which
+`scripts/release-darwin.sh valkyrie` cross-compiles beside the macOS and Linux ones from the
+`valkyrie-vX.Y.Z` tag. Nothing signs it (no Authenticode certificate): Scoop checks the zip
+against the manifest's `hash`. On Windows, valkyrie runs its here launches only (idun's
+`apps/valkyrie/docs/specs/windows.md`).
+
 ## atlas (desktop app — cask)
 
 The **Atlas** desktop app — the GUI companion to the `brain` CLI (same
@@ -902,7 +917,7 @@ loads only when named in full.
 |---|---|
 | `Formula/` | One Ruby formula per CLI, plus eight `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`), their tools' Linux builds. |
 | `Casks/` | One cask per GUI app. The idavoll cask is in `Casks/i/`, which idavoll's installer does not read. |
-| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json` and `ticketctl.json` today): the tap is also a Scoop bucket. |
+| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json`, `ticketctl.json` and `valkyrie.json` today): the tap is also a Scoop bucket. |
 | `formula_renames.json` | Homebrew's map of renamed formulae: `njord` → `ghx`, `njord-linux` → `ghx-linux`, `hermod` → `muxctl`, `hermod-linux` → `muxctl-linux`, `utgard` → `box`, `utgard-linux` → `box-linux`. |
 | `scripts/bump.sh` | The bumper: re-pins one entry to a published release and opens the PR. `--help` is its reference. |
 | `scripts/test-bump.sh` | The bumper's tests, against a bare remote and a stubbed `gh`. |
@@ -1047,8 +1062,9 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 | `ghx` (Scoop) | github-extended | `scripts/release-darwin.sh ghx` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 | `ticketctl` (Scoop) | tracker-control | `scripts/release-darwin.sh` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
+| `valkyrie` (Scoop) | idun | `scripts/release-darwin.sh valkyrie` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 
-agent-seats', idun's (`idun` and `valkyrie`, and each one's `-linux` formula), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slack-client's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
+agent-seats', idun's (`idun` and `valkyrie`, each one's `-linux` formula, and the `valkyrie` Scoop entry), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slack-client's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
 own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
