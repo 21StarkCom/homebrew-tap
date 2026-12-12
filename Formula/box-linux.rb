@@ -9,9 +9,9 @@ class BoxLinux < Formula
   desc "Remote boxes: the devbox and the winbox VMs, and the Macs, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/remote-boxes
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/box-linux-v0.25.1/box_0.25.1_linux_x64.zip"
-  version "0.25.1"
-  sha256 "292073152549c5a0117a04d0b9a147d75fa6630b7f530515eff7f014f534627b"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/box-linux-v0.25.2/box_0.25.2_linux_x64.zip"
+  version "0.25.2"
+  sha256 "6b7a8090047129e9ee396ec84376844dc4b969131563c634a6124aeeae2b4974"
 
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
