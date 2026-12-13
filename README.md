@@ -5,7 +5,7 @@ Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew
 `brew install`: 24 formulae for the CLIs and 4 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus eight `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box and idun's two apps
-(`idun-linux` and `valkyrie-linux`), and three Scoop manifests, the Windows x64 builds of ghx, ticketctl and valkyrie
+(`idun-linux` and `valkyrie-linux`), and four Scoop manifests, the Windows x64 builds of ghx, sleipnir, ticketctl and valkyrie
 ([Windows, through Scoop](#windows-through-scoop)). Every entry is [public](#public-entries): it downloads from a
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
@@ -58,8 +58,8 @@ scoop update <entry>
 
 Homebrew, the mirror and idavoll's installer read only `Formula/` and `Casks/`, so they never
 see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
-[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds three manifests today,
-`bucket/ghx.json` (see [ghx](#ghx)), `bucket/ticketctl.json` (see [ticketctl](#ticketctl)) and
+[Releases](#releases-who-bumps-each-entry)). The `bucket/` folder holds four manifests today,
+`bucket/ghx.json` (see [ghx](#ghx)), `bucket/sleipnir.json` (see [sleipnir](#sleipnir)), `bucket/ticketctl.json` (see [ticketctl](#ticketctl)) and
 `bucket/valkyrie.json` (see [valkyrie](#valkyrie)).
 
 ## Entries
@@ -103,6 +103,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `idavoll` (cask) | cask | [idavoll](https://github.com/21StarkCom/idavoll) | `Idavoll.app`, `/usr/local/bin/idavoll`, from the release's `.pkg` | Go CLI in an Electron app | Developer ID + notarized + stapled `.pkg` | 13 (Ventura) |
 | `mimir` (cask) | cask | [mimir](https://github.com/21StarkCom/mimir) | `Mimir.app`, `mimir` | Swift app | Developer ID + notarized + stapled | 26 (Tahoe) |
 | `ghx` (Scoop) | Scoop manifest | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx.exe` | `bun build --compile` | none | none: Windows x64 |
+| `sleipnir` (Scoop) | Scoop manifest | [sleipnir](https://github.com/21StarkCom/sleipnir) | `slp`, `sleipnir`, `huginn`, `sleipnir-host`, `sleipnir-mcp` | minified bundles and Bun | none | none: Windows x64 |
 | `ticketctl` (Scoop) | Scoop manifest | [tracker-control](https://github.com/21StarkCom/tracker-control) | `ticketctl.exe` | Go | none | none: Windows x64 |
 | `valkyrie` (Scoop) | Scoop manifest | [idun](https://github.com/21StarkCom/idun) | `valkyrie.exe` | `bun build --compile` | none | none: Windows x64 |
 
@@ -597,7 +598,19 @@ or headed, plus a suite of capabilities).
 brew install 21StarkCom/tap/sleipnir
 ```
 
-sleipnir drives system Chrome on macOS, so there is no Linux build.
+On Windows x64, run these commands in PowerShell with Scoop installed.
+
+```powershell
+scoop bucket add 21stark https://github.com/21StarkCom/homebrew-tap
+scoop install 21stark/sleipnir
+slp ua
+```
+
+The package includes Bun and axe-core. Install Chrome separately for browser commands.
+Use `scoop update sleipnir` to upgrade. Scoop keeps profiles in `%LOCALAPPDATA%\sleipnir`
+(or `SLEIPNIR_HOME`) when you run `scoop uninstall sleipnir`.
+
+There is no Linux build.
 sleipnir's release builds each launcher (`apps/*/bin/*.mjs`) as one minified Bun bundle,
 and minified bundles at `packages/huginn/src/chat.ts` and
 `apps/huginn-bridge/src/journey-script.ts`, the only `.ts` files outside `node_modules`.
@@ -936,7 +949,7 @@ loads only when named in full.
 |---|---|
 | `Formula/` | One Ruby formula per CLI, plus eight `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`), their tools' Linux builds. |
 | `Casks/` | One cask per GUI app. The idavoll cask is in `Casks/i/`, which idavoll's installer does not read. |
-| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json`, `ticketctl.json` and `valkyrie.json` today): the tap is also a Scoop bucket. |
+| `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json`, `sleipnir.json`, `ticketctl.json` and `valkyrie.json` today): the tap is also a Scoop bucket. |
 | `formula_renames.json` | Homebrew's map of renamed formulae: `njord` → `ghx`, `njord-linux` → `ghx-linux`, `hermod` → `muxctl`, `hermod-linux` → `muxctl-linux`, `utgard` → `box`, `utgard-linux` → `box-linux`. |
 | `scripts/bump.sh` | The bumper: re-pins one entry to a published release and opens the PR. `--help` is its reference. |
 | `scripts/test-bump.sh` | The bumper's tests, against a bare remote and a stubbed `gh`. |
@@ -1080,6 +1093,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `idavoll` (cask) | idavoll | the Mac release steps in `mac/README.md`, after the publish of a `mac-v*` tag (`--asset-suffix .pkg`) | the operator's Mac |
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 | `ghx` (Scoop) | github-extended | `scripts/release-darwin.sh ghx` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
+| `sleipnir` (Scoop) | sleipnir | `scripts/release-darwin.sh` (`--scoop`) | the signing Mac |
 | `ticketctl` (Scoop) | tracker-control | `scripts/release-darwin.sh` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 | `valkyrie` (Scoop) | idun | `scripts/release-darwin.sh valkyrie` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 
