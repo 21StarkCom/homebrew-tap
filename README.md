@@ -780,6 +780,23 @@ The Scoop manifest `bucket/valkyrie.json` installs `valkyrie.exe`, which
 against the manifest's `hash`. On Windows, valkyrie runs its here launches only (idun's
 `apps/valkyrie/docs/specs/windows.md`).
 
+The manifest's `bin` also gives the shell names that idavoll's setup gives on the Mac, for
+each one that runs on Windows. Each is a Scoop shim that runs `valkyrie.exe` with fixed
+arguments, in front of the caller's words:
+
+| Name | Runs |
+| --- | --- |
+| `klod`, `kagy`, `minion` | `valkyrie klod`, `valkyrie kagy`, `valkyrie minion` |
+| `klod-bob`, `kagy-bob` | `valkyrie bob --agent claude`, `valkyrie bob --agent agy` |
+| `klod-isolated` | `valkyrie bob --agent claude --isolated` |
+| `klod-kevin` | `valkyrie kevin` |
+
+The Codex names (`kodx`, `kodx-bob`) refuse on Windows, so they get no shim. The ticket
+names (`klod-executor` and the others) get none either: an Executor's ticket id comes before
+the fixed arguments, which a shim cannot do. Run `valkyrie <launcher> --here` instead.
+Scoop makes the shims at install, so an install from before this list needs
+`scoop update valkyrie --force`.
+
 ## atlas (desktop app — cask)
 
 The **Atlas** desktop app — the GUI companion to the `brain` CLI (same
