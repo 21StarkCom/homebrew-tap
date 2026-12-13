@@ -573,11 +573,13 @@ Two more token commands in the file are optional:
   With it, the Chat tab gets live updates over Socket Mode; with none, the tab polls.
 
 The `[gates]` table of `~/.config/slackctl/config.toml` (`SLACKCTL_CONFIG` names another file)
-has 24 keys, one for each tyr gate, and they open the writes. A gate opens only on `"1"`, and
-`config init` writes each gate closed. A non-empty gate variable in the shell
-(`TYR_SLACK_LIST_WRITES_ENABLE` for `list_writes`) wins over its key in the table. A closed gate
-sends nothing and names its `[gates]` key; `slackctl caps` shows which capability each key
-opens. A write verb, and a write through `invoke`, also needs exactly one of `--confirm` and
+opens the writes with four class keys: `send`, `update`, `delete` and `admin` (since `v0.5.0`).
+Each class opens a group of the 24 tyr gates. A gate opens only on `"1"`, and `config init`
+writes each class closed. A delete of a canvas or a List also needs `update`, and a SCIM delete
+`admin`. A tyr key in the table, such as `list_writes = "0"`, wins over its class. A non-empty
+gate variable in the shell (`TYR_SLACK_LIST_WRITES_ENABLE` for `list_writes`) wins over the
+table. A closed gate sends nothing and names the `[gates]` line that opens it, such as
+`update = "1"`; `slackctl caps` shows which capability each tyr key opens. A write verb, and a write through `invoke`, also needs exactly one of `--confirm` and
 `--dry-run`. A token from tyr's sources (`TYR_SLACK_READ_KEY_FILE` or `TYR_SLACK_READ_TOKEN`,
 and the `WRITE`, `SCIM` and `APP` pairs) wins over the config file's command. The TUI and
 `search` need a user token (`xoxp-`) as the read token. The TUI writes only when the write token
