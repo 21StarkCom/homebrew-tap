@@ -6,9 +6,9 @@ class Lumiere < Formula
   desc "Visual-media CLI toolkit: image gen/edit, SVG, video, brand icons"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/lumiere
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/lumiere-v0.11.0/lumiere_v0.11.0_darwin_arm64.zip"
-  version "0.11.0"
-  sha256 "b4dc5ee297568935b76276e7d1a12af78cf07bd539499a9264f83b749d06e604"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/lumiere-v0.12.0/lumiere_v0.12.0_darwin_arm64.zip"
+  version "0.12.0"
+  sha256 "58dcc45d672fe8e3204a18e67aaf730553e413838ee1631bb149a6fae33cd567"
 
   depends_on arch: :arm64
   depends_on macos: :tahoe # the cgo (ONNX) tools are built for macOS 26.0; bare symbol == ">="
