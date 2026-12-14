@@ -10,9 +10,9 @@ class UrdLinux < Formula
   # version / url / sha256 are rewritten when urd's release calls the bumper with
   # --asset-suffix linux_amd64.zip (the README's caller table) — do not hand-edit them.
   # Source release repo: 21StarkCom/urd
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/urd-linux-v0.17.0/urd_v0.17.0_linux_amd64.zip"
-  version "0.17.0"
-  sha256 "d17aa90e49a3acce02baeed4d80259ca006cdb85390334c7d4e26e06cd455297"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/urd-linux-v0.18.0/urd_v0.18.0_linux_amd64.zip"
+  version "0.18.0"
+  sha256 "dcb1ae699a904147ddd5084f81244b19421afa990f71be646d0841a7ab132a24"
 
   depends_on arch: :x86_64 # urd's release builds linux/amd64
   depends_on :linux
