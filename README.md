@@ -667,15 +667,18 @@ between the three lines. `stark-statusline install` points `~/.claude/settings.j
 by absolute path (the `stark-statusline` first on `PATH`, `/opt/homebrew/bin`'s link under
 Homebrew), since Claude Code may run the command without Homebrew's bin on `PATH`. It
 replaces any `statusLine` command already there and keeps the file's other keys. Run it
-again over the bare `stark-statusline render` that 0.1.0's `install` wrote.
+again over the bare `stark-statusline render` that 0.1.0's `install` wrote. From 0.8.0 on,
+`stark-statusline codex-mcp` also serves the Codex terminal footer over stdio MCP; nothing writes
+the Codex config that runs it yet.
 
 ```sh
 brew install 21StarkCom/tap/stark-statusline
 stark-statusline install
 ```
 
-The binary carries Go's linker **ad-hoc** signature, not a Developer ID. It runs on macOS
-only. On an Intel Mac, run `go install ./statusline/cmd/stark-statusline` in an `idavoll` checkout,
+The binary carries Go's linker **ad-hoc** signature, not a Developer ID. This formula is the
+macOS arm64 build only. Each `statusline-v*` release of idavoll also carries a Windows x64 zip
+(unsigned), which no tap entry installs. On an Intel Mac, run `go install ./statusline/cmd/stark-statusline` in an `idavoll` checkout,
 with Go's bin directory on `PATH`: `install` wires that binary by its absolute path.
 
 ## ticketctl
