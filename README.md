@@ -2,9 +2,9 @@
 
 Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew as
 `21StarkCom/tap`. It puts the fleet's tools on an Apple Silicon Mac with one
-`brew install`: 24 formulae for the CLIs and 4 casks for the GUI apps, each a signed
-macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus eight `-linux` formulae,
-the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box and idun's two apps
+`brew install`: 25 formulae for the CLIs and 4 casks for the GUI apps, each a signed
+macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus nine `-linux` formulae,
+the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, box and idun's two apps
 (`idun-linux` and `valkyrie-linux`), and four Scoop manifests, the Windows x64 builds of ghx, sleipnir, ticketctl and valkyrie
 ([Windows, through Scoop](#windows-through-scoop)). Every entry is [public](#public-entries): it downloads from a
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
@@ -35,8 +35,8 @@ brew upgrade 21StarkCom/tap/<name>
 No entry holds token code. A formula's files are installed without the
 quarantine xattr, so an ad-hoc-signed or un-notarized build runs under Homebrew but hits
 Gatekeeper if you unzip the release by hand. Casks install their apps quarantined. Every entry but
-the eight `-linux` formulae is **macOS arm64 only**; for another platform,
-build from the tool's own repo where it supports one (the agent-seats, frigg, lumiere, plume,
+the nine `-linux` formulae is **macOS arm64 only**; for another platform,
+build from the tool's own repo where it supports one (the agent-seats, frigg, koto, lumiere, plume,
 sonar, stark-statusline and urd sections say how).
 
 A tap first added over SSH (`git@github.com:21StarkCom/homebrew-tap.git`) keeps that remote
@@ -78,6 +78,8 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `heimdall` | formula | [heimdall](https://github.com/21StarkCom/heimdall) | `heimdall` | Go | Developer ID + notarized | any |
 | `idun` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | Developer ID + notarized | 27 (Golden Gate) |
 | `idun-linux` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | none | none: Linux x86_64 |
+| `koto` | formula | [kotodama](https://github.com/21StarkCom/kotodama) | `koto` | Go | ad-hoc | any |
+| `koto-linux` | formula | [kotodama](https://github.com/21StarkCom/kotodama) | `koto` | Go | none | none: Linux x86_64 |
 | `librarian` | formula | [atlas](https://github.com/21StarkCom/atlas) | `librarian` (and a `brew services` daemon) | node ESM tree | none of its own; its one Mach-O is Anthropic-signed | any |
 | `lumiere` | formula | [lumiere](https://github.com/21StarkCom/lumiere) | `lumiere`, `lumiere-*` | Go | Developer ID + notarized | 26 (Tahoe) |
 | `muninn` | formula | [muninn](https://github.com/21StarkCom/muninn) | `muninn-install` | bash source tree | none (no Mach-O) | any |
@@ -397,6 +399,40 @@ brew install 21StarkCom/tap/idun-linux
 `scripts/release-darwin.sh idun` cross-compiles beside the macOS one from the
 `vX.Y.Z` tag. It is unsigned, and a formula of its own for the reason `muxctl-linux`
 is (see [muxctl](#muxctl)).
+
+## koto
+
+The command-line client of [kotodama](https://github.com/21StarkCom/kotodama), the meeting
+recording and transcription service, for each Evinced person: `koto login` signs in with Google,
+and `koto ls`, `transcript`, `summary`, `search`, `ask`, `upload`, `logs` and `mcp` work on that
+person's meetings. kotodama's `docs/specs/2026-12-14-koto-cli-spec.md` is the design (epic
+STARK-22469).
+
+```sh
+brew install 21StarkCom/tap/koto
+```
+
+The release zip holds only the `koto` binary, which carries Go's linker **ad-hoc** signature,
+not a Developer ID. The `koto-release` job of kotodama's `deploy-gke.yml` builds both zips with
+goreleaser after each `v*` deploy and leaves them on a draft release; publishing that release
+runs kotodama's `koto-tap.yml`, which re-pins `koto` and `koto-linux`, one PR each.
+
+The binary holds the koto desktop OAuth client's id and secret. Google documents the client
+secret of an installed app as not secret: it proves nothing alone, and kotodama admits only
+verified evinced.com accounts, through an Internal consent screen. So the entry is public, as
+every entry is; the release job scans each binary with `gitleaks` and fails on any other secret.
+
+On Linux x86_64 (the devbox):
+
+```sh
+brew install 21StarkCom/tap/koto-linux
+koto login --no-browser
+```
+
+`koto-linux` installs the same CLI from the static linux/amd64 build that the release ships
+beside the darwin one. It is a formula of its own for the reason `muxctl-linux` is (see
+[muxctl](#muxctl)), and its binary is unsigned. On another platform, `go build ./cmd/koto` in the
+`kotodama` repo.
 
 ## librarian
 
@@ -950,7 +986,7 @@ loads only when named in full.
 
 | Path | What it holds |
 |---|---|
-| `Formula/` | One Ruby formula per CLI, plus eight `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`), their tools' Linux builds. |
+| `Formula/` | One Ruby formula per CLI, plus nine `<tool>-linux` formulae (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`, `koto-linux`), their tools' Linux builds. |
 | `Casks/` | One cask per GUI app. The idavoll cask is in `Casks/i/`, which idavoll's installer does not read. |
 | `bucket/` | One Scoop manifest, `<entry>.json`, per tool with a Windows x64 build (`ghx.json`, `sleipnir.json`, `ticketctl.json` and `valkyrie.json` today): the tap is also a Scoop bucket. |
 | `formula_renames.json` | Homebrew's map of renamed formulae: `njord` → `ghx`, `njord-linux` → `ghx-linux`, `hermod` → `muxctl`, `hermod-linux` → `muxctl-linux`, `utgard` → `box`, `utgard-linux` → `box-linux`. |
@@ -1033,7 +1069,7 @@ the gh token. Git history before STARK-19636 holds each shape (`Formula/idun.rb`
 On a bare Mac, [idavoll](https://github.com/21StarkCom/idavoll)'s installer reads `Formula/`
 and `Casks/` from its clone of this repo and installs every entry, so a new entry reaches the
 next rebuilt machine with no change to the installer. It leaves out every formula that
-declares `depends_on :linux` (the eight `-linux` formulae), and it does not read the
+declares `depends_on :linux` (the nine `-linux` formulae), and it does not read the
 folders inside `Casks/`, so it never installs the idavoll cask (`Casks/i/idavoll.rb`). idavoll's devbox profile
 works the other way: it installs, builds or skips each entry as idavoll's
 `config/linux-clis.json` says, and reports a failure for an entry that file does not
@@ -1071,6 +1107,8 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `heimdall` | heimdall | `scripts/release-darwin.sh` | the signing Mac |
 | `idun` | idun | `scripts/release-darwin.sh` | the signing Mac |
 | `idun-linux` | idun | `scripts/release-darwin.sh` (`--asset-suffix linux_x64.zip`) | the signing Mac |
+| `koto` | kotodama | `.github/workflows/koto-tap.yml`, on a published `v*` release | GitHub Actions |
+| `koto-linux` | kotodama | `.github/workflows/koto-tap.yml` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
 | `librarian` | atlas | `scripts/release-librarian.sh`, for a `librarian-v*` tag | the signing Mac |
 | `lumiere` | lumiere | `scripts/release-darwin.sh` | the signing Mac |
 | `muninn` | muninn | `.github/workflows/release.yml` (`--asset-suffix .tar.gz`) | GitHub Actions |
@@ -1101,7 +1139,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `valkyrie` (Scoop) | idun | `scripts/release-darwin.sh valkyrie` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 
 agent-seats', idun's (`idun` and `valkyrie`, each one's `-linux` formula, and the `valkyrie` Scoop entry), github-extended's (`ghx`, `ghx-linux` and the `ghx` Scoop entry), remote-boxes' (`box` and `box-linux`), alfred's, tracker-control's (`ticketctl` and the `ticketctl` Scoop entry), slack-client's and urd's (`urd` and `urd-linux`) releases and plume's, frigg's, muninn's and sonar's `release.yml` merge their
-own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`): `bump.sh --merge` waits for every
+own bump PRs unattended (frigg's two: `frigg` and `frigg-linux`; sonar's two: `sonar` and `sonar-linux`; kotodama's two: `koto` and `koto-linux`): `bump.sh --merge` waits for every
 check here first. frigg's run leaves its PRs open, under a warning, while its token lacks
 Actions: read on this tap. The merge runs `gh pr merge --admin`, so the token must also be a
 bypass actor of the ruleset on `main` (the repo's admin role or its one GitHub App): GitHub
@@ -1113,4 +1151,4 @@ refuses any other token, and the run polls out its budget, then fails. Every oth
 
 Every entry downloads from a public release of this tap and holds no token code; all network operations remain Homebrew's, which handles redirects, cache freshness, and partial resume. [Public entries](#public-entries) describes the private shape that an entry with a secret in its asset would take.
 
-Pull requests run on ubuntu arm64, under Homebrew on Linux: `brew style`, a no-token download of each changed entry, and `brew audit --strict` and `brew fetch` for every formula, which checks its download against the pinned `sha256`; each `<tool>-linux` formula (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`) is audited as Linux x86_64, and CI requires its fetch to have downloaded a Linux x86-64 `<tool>`. Every cask is fetched, which checks its download against the pinned `sha256`, and strict-audited with `brew audit --cask --strict`, skipping only `sha256_no_check_if_unversioned` (plus `token_conflicts` for atlas). A separate muxctl download check verifies the preflight and a partial resume against the release checksum. Every entry but the eight `-linux` formulae is macOS-only, and those are x86_64-only on the arm runner, so CI installs and tests none of them; `brew reinstall` and `brew test` do, on a Mac, and on the x86_64 devbox for the `-linux` formulae. The `bump` workflow runs the bumper's tests (`scripts/test-bump.sh`) on ubuntu, and under bash 3.2 in the `bash:3.2` image. CI's fetch steps pass the repository Actions secret `HOMEBREW_RELEASE_READ_TOKEN` as the token, which a private entry needs, with read access to its source repo; with the secret empty, as on a PR from a fork, they fetch with no token.
+Pull requests run on ubuntu arm64, under Homebrew on Linux: `brew style`, a no-token download of each changed entry, and `brew audit --strict` and `brew fetch` for every formula, which checks its download against the pinned `sha256`; each `<tool>-linux` formula (`muxctl-linux`, `frigg-linux`, `urd-linux`, `idun-linux`, `ghx-linux`, `valkyrie-linux`, `box-linux`, `sonar-linux`, `koto-linux`) is audited as Linux x86_64, and CI requires its fetch to have downloaded a Linux x86-64 `<tool>`. Every cask is fetched, which checks its download against the pinned `sha256`, and strict-audited with `brew audit --cask --strict`, skipping only `sha256_no_check_if_unversioned` (plus `token_conflicts` for atlas). A separate muxctl download check verifies the preflight and a partial resume against the release checksum. Every entry but the nine `-linux` formulae is macOS-only, and those are x86_64-only on the arm runner, so CI installs and tests none of them; `brew reinstall` and `brew test` do, on a Mac, and on the x86_64 devbox for the `-linux` formulae. The `bump` workflow runs the bumper's tests (`scripts/test-bump.sh`) on ubuntu, and under bash 3.2 in the `bash:3.2` image. CI's fetch steps pass the repository Actions secret `HOMEBREW_RELEASE_READ_TOKEN` as the token, which a private entry needs, with read access to its source repo; with the secret empty, as on a PR from a fork, they fetch with no token.
