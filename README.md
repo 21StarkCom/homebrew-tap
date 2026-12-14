@@ -10,7 +10,7 @@ the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, ghx, box an
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Every entry installs today; 36 of the 38 are re-pinned on each release
+**Status:** active. Every entry installs today; 38 of the 40 are re-pinned on each release
 of their source repo, and the other two are named under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
