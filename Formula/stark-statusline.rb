@@ -10,9 +10,9 @@ class StarkStatusline < Formula
   desc "Claude Code statusline: compiled renderer and terminal layout editor"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idavoll
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/stark-statusline-v0.7.0/stark-statusline_0.7.0_darwin_arm64.zip"
-  version "0.7.0"
-  sha256 "101ea208c592d7b06188e7d34271d0bd90b7a489a398e2dae9d8658b822dcd4d"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/stark-statusline-v0.8.0/stark-statusline_0.8.0_darwin_arm64.zip"
+  version "0.8.0"
+  sha256 "f971b184b24abd916fa61ef79002db02f5ec575d6848e4d85ccec600ed2b43ef"
 
   depends_on arch: :arm64
   depends_on macos: :ventura # Go's linker builds it for macOS 13.0; bare symbol == ">="
