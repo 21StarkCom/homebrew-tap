@@ -9,9 +9,9 @@ class Frigg < Formula
   desc "Google Workspace IT-ops toolkit: frigg CLI, frigg-*, frg-* and gws-* tools"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/frigg
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/frigg-v0.104.0/frigg_v0.104.0_darwin_arm64.zip"
-  version "0.104.0"
-  sha256 "edb96686c7bec17b2ccb4b04aa9e68aae24e03611b0a362e080b3159327341ca"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/frigg-v0.105.0/frigg_v0.105.0_darwin_arm64.zip"
+  version "0.105.0"
+  sha256 "820b74d35d76742564bae7023caff303a3d62be66b8a4b22a89c8d15a512668a"
 
   depends_on arch: :arm64
   depends_on :macos
