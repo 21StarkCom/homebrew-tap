@@ -157,6 +157,13 @@ is still the bumper's own one-commit shape. It fails at once on a closed PR, a
 failed run, a conflict or a human's head, and gives up after 240 polls 5 s
 apart. Reading the runs needs Actions: read on the token.
 
+Tokens: gh's own login, or GH_TOKEN, does every call. BUMP_SOURCE_TOKEN, when
+set, is the token of the three reads of the release repo instead (the release,
+its asset and its .sha256 sidecar); every call to this tap keeps GH_TOKEN. A
+caller whose release repo the tap token cannot read sets it to its own
+read-only token (a workflow's GITHUB_TOKEN), so the tap token needs no access
+to the release repo.
+
 stdout: the PR number and nothing else. Empty means there is nothing to merge.
 Exit: 0 done or nothing to do, 1 refused or failed, 2 usage error.
 Needs bash, git, gh, perl, and sha256sum or shasum. A public entry's .pkg asset
@@ -332,6 +339,19 @@ check_checkout()
     die "the tap checkout is at ${head:0:12}, not origin's main ${remote_main:0:12}; check out main and pull"
 }
 
+# gh api on the release repo: with BUMP_SOURCE_TOKEN set, that token alone, so a
+# caller's own read-only token reads its release and the tap token never needs
+# the release repo. Every call to this tap stays plain gh.
+src_api()
+{
+  if [[ -n "${BUMP_SOURCE_TOKEN:-}" ]]
+  then
+    GH_TOKEN="${BUMP_SOURCE_TOKEN}" gh api "$@"
+  else
+    gh api "$@"
+  fi
+}
+
 # I6, I10: one read of the release supplies every asset field; exactly one asset
 # matches the suffix; it is downloaded by id and hashed, and the sidecar and
 # GitHub's digest must agree with that hash.
@@ -339,7 +359,7 @@ resolve_asset()
 {
   local line kind size state digest s_id s_state s_count _end got side
   say "==> reading ${repo} ${tag}"
-  line="$(gh api "repos/${repo}/releases/tags/${tag}" --jq '
+  line="$(src_api "repos/${repo}/releases/tags/${tag}" --jq '
     [.assets[] | select(.name | endswith("'"${suffix}"'"))] as $a
     | if ($a | length) != 1 then
         ["count", ($a | length), ([$a[].name] | join(", ")), "."] | map(tostring) | join("\u001f")
@@ -357,7 +377,7 @@ resolve_asset()
   [[ "${s_count}" -le 1 ]] || die "${repo} ${tag} carries ${s_count} ${a_name}.sha256 sidecars"
 
   say "==> downloading ${a_name} (asset ${a_id})"
-  gh api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${a_id}" >"${tmp}/asset" ||
+  src_api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${a_id}" >"${tmp}/asset" ||
     die "could not download asset ${a_id}"
   got="$(perl -e 'print -s $ARGV[0]' "${tmp}/asset")" || die "could not size ${tmp}/asset"
   [[ "${got}" == "${size}" ]] || die "downloaded ${got} bytes of ${a_name}, the release lists ${size}"
@@ -374,7 +394,7 @@ resolve_asset()
   if [[ -n "${s_id}" ]]
   then
     [[ "${s_state}" == uploaded ]] || die "${a_name}.sha256 is not fully uploaded (state ${s_state})"
-    gh api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${s_id}" >"${tmp}/sidecar" ||
+    src_api -H 'Accept: application/octet-stream' "repos/${repo}/releases/assets/${s_id}" >"${tmp}/sidecar" ||
       die "could not download ${a_name}.sha256"
     side=""
     read -r side _ <"${tmp}/sidecar" || true
