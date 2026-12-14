@@ -13,11 +13,11 @@ cask "atlas" do
   # version / url / sha256 are release-specific. No release step bumps this cask (the README's
   # caller table): re-point it with the bumper, which publishes the zip as a release of this
   # tap — do not hand-edit them. The real sha256 keeps every download checked.
-  version "0.31.0"
-  sha256 "dd9050e0a84e64b31f88719c528722ea066cfb41708283b828c6568d9df4b950"
+  version "0.31.2"
+  sha256 "6d8fd0c4ef09fc1903aa8553df3c7a7574894262e4c9c0606d076d40622f372c"
 
   # Source release repo: 21StarkCom/atlas
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/atlas-v0.31.0/Atlas-0.31.0.zip"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/atlas-v0.31.2/Atlas-0.31.2.zip"
   name "Atlas"
   desc "Second-brain desktop app (companion GUI to the brain CLI)"
   homepage "https://github.com/21StarkCom/homebrew-tap"
