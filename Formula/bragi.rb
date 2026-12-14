@@ -8,9 +8,9 @@ class Bragi < Formula
   desc "Streaming speech-to-text and text-to-speech for agents"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/bragi
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/bragi-v0.6.0/bragi_v0.6.0_darwin_arm64.zip"
-  version "0.6.0"
-  sha256 "ac947fe3ac7ebeea04e3fbca12c2d93780e3af4b72e87ab9d33504c141e75500"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/bragi-v0.7.0/bragi_v0.7.0_darwin_arm64.zip"
+  version "0.7.0"
+  sha256 "a560f6889a639214f15c102246dd072c4eee3fed14efc2e39b3eb7ebf120c16f"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia # bragi-audio is built for macOS 15; bare symbol == ">="
