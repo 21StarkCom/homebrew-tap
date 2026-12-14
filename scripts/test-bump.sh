@@ -143,6 +143,7 @@ S="$FAKE_GH"
 TAP=21StarkCom/homebrew-tap
 line="$*" nl=$'\n'
 printf '%s\n' "${line//$nl/ }" >>"$S/log"
+printf '%s\t%s\n' "${GH_TOKEN:-}" "${line//$nl/ }" >>"$S/tokens"
 g() { git --git-dir="$FAKE_REMOTE" "$@"; }
 nf() {
   echo "gh: Not Found (HTTP 404)" >&2
@@ -1411,6 +1412,27 @@ do
   fi
   cp "${R}/scoop.orig" "${R}/tap/${SCOOP}"
 done
+
+begin "BUMP_SOURCE_TOKEN reads the release repo; every call to the tap keeps GH_TOKEN"
+# tokens_of src|tap: the distinct GH_TOKEN values, on one line, of the stub calls
+# that name the release repo 21StarkCom/pubdemo (src), or that do not (tap).
+tokens_of()
+{
+  awk -F'\t' -v want="$1" '(index($2, "repos/21StarkCom/pubdemo/") > 0) == (want == "src") { print $1 }' "${R}/gh/tokens" |
+    sort -u | tr '\n' ' '
+}
+pub_rig
+add_release 21StarkCom/pubdemo v1.1.0 601 pubdemo_1.1.0_darwin_arm64.zip --bytes "${work}/clean.zip"
+: >"${R}/gh/tokens"
+GH_TOKEN=tap-tok BUMP_SOURCE_TOKEN=src-tok bump pubdemo v1.1.0 --ticket STARK-9
+check "a public PR run succeeds" eval 'is_code 0 && stdout_is "42$NL" && released pubdemo-v1.1.0'
+check "the release read, the asset and the sidecar use BUMP_SOURCE_TOKEN alone" eval '[ "$(tokens_of src)" = "src-tok " ] && [ "$(grep -c "repos/21StarkCom/pubdemo/" "$R/gh/tokens")" = 3 ]'
+check "every call to the tap (release, upload, PR) uses GH_TOKEN alone" eval '[ "$(tokens_of tap)" = "tap-tok " ] && [ "$(gh_calls "pr create")" = 1 ] && [ "$(gh_calls "api -X POST")" -ge 2 ]'
+pub_rig
+add_release 21StarkCom/pubdemo v1.1.0 601 pubdemo_1.1.0_darwin_arm64.zip --bytes "${work}/clean.zip"
+: >"${R}/gh/tokens"
+GH_TOKEN=tap-tok bump pubdemo v1.1.0 --ticket STARK-9
+check "unset, every call keeps GH_TOKEN, as before" eval 'is_code 0 && [ "$(tokens_of src)" = "tap-tok " ] && [ "$(tokens_of tap)" = "tap-tok " ]'
 
 begin "every entry in this tap has the bumper's three lines, once each"
 # check_entries <tap root>: checks each Formula/, Casks/ and bucket/ entry under
