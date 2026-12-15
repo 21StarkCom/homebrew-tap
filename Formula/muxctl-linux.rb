@@ -8,9 +8,9 @@ class MuxctlLinux < Formula
   desc "TypeScript CLI + engine for the cmux control API, on Linux through tmux"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/mux-control
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-linux-v0.73.0/muxctl_v0.73.0_linux_x64.zip"
-  version "0.73.0"
-  sha256 "6bd0492e3af3576ad0e80346b6c24bfe36a98edd7d3746e5ff8f35038189be9d"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-linux-v0.73.1/muxctl_v0.73.1_linux_x64.zip"
+  version "0.73.1"
+  sha256 "b4e886604efd1f0c4edc732fd368542d8dcbf654eaea443eaf60e3331f417585"
 
   # No `urd-linux` dependency: muxctl runs `urd` only for `ticket --repo <name>`, and says so
   # in its error when urd is missing. The caveats name the install line.
