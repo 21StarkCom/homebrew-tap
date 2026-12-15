@@ -10,7 +10,7 @@ class Ghx < Formula
   sha256 "65f10e7f2f90c746783f3d799a59b6a1850a54c6a2e24f0ae69fadfe8088fb13"
 
   depends_on arch: :arm64
-  depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
+  depends_on macos: :ventura # built on bun's release runtime, floor macOS 13.0; bare symbol == ">="
 
   def install
     bin.install "ghx"
