@@ -9,11 +9,11 @@ cask "mimir" do
   # version / url / sha256 are release-specific and rewritten when mimir's release calls
   # the bumper (the README's caller table), which publishes the zip as a release of this
   # tap — do not hand-edit them. The real sha256 keeps every download checked.
-  version "0.93.0"
-  sha256 "670b233f420b756e8f55512a9b5f2ed3008e46e129710caa595d15fd553239c3"
+  version "0.93.1"
+  sha256 "158a66cb22f2f94cd238a3b8e2221f68ea9cd4658be8d3f1e92e16edcb030985"
 
   # Source release repo: 21StarkCom/mimir
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/mimir-v0.93.0/Mimir_0.93.0_darwin_arm64.zip"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/mimir-v0.93.1/Mimir_0.93.1_darwin_arm64.zip"
   name "Mímir"
   desc "Personal credential vault with a paired CLI and loopback MCP server"
   homepage "https://github.com/21StarkCom/homebrew-tap"
