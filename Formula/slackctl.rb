@@ -8,9 +8,9 @@ class Slackctl < Formula
   desc "Slack client for the terminal, TUI and CLI, on tyr's Slack package"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/slack-client
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/slackctl-v0.7.0/slackctl_v0.7.0_darwin_arm64.zip"
-  version "0.7.0"
-  sha256 "3bbb8ef351be5db25b3c7b5e0028baeada47302066e7525e25cb49b7ba172fa0"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/slackctl-v0.8.0/slackctl_v0.8.0_darwin_arm64.zip"
+  version "0.8.0"
+  sha256 "bfc6894e8ae017d752f77079e1e8bc60f673eb1de0ac6db5c9df69d9cfb7e5dd"
 
   depends_on arch: :arm64
   depends_on :macos
