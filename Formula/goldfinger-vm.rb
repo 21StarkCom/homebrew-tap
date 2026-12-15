@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Developer ID signed Mac client for Linux desktops. The goldfinger cask owns the macOS app.
 class GoldfingerVm < Formula
   desc "Operate Linux desktops over SSH or Tart from a Mac"
   homepage "https://github.com/21StarkCom/homebrew-tap"
