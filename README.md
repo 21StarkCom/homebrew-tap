@@ -2,7 +2,7 @@
 
 Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew as
 `21StarkCom/tap`. It puts the fleet's tools on an Apple Silicon Mac with one
-`brew install`: 25 formulae for the CLIs and 4 casks for the GUI apps, each a signed
+`brew install`: 26 formulae for the CLIs and 4 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus nine `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, box and idun's two apps
 (`idun-linux` and `valkyrie-linux`), and four Scoop manifests, the Windows x64 builds of ghx, sleipnir, ticketctl and valkyrie
@@ -10,8 +10,7 @@ the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, 
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Every entry installs today; 38 of the 40 are re-pinned on each release
-of their source repo, and the other two are named under
+**Status:** active. Source releases update 41 of the 43 entries. See the two exceptions under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
 
@@ -75,6 +74,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `frigg-linux` | formula | [frigg](https://github.com/21StarkCom/frigg) | `frigg`, `frigg-*`, `frg-*`, `gws-*` | Go | none | none: Linux x86_64 |
 | `ghx` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | Developer ID + notarized | 26 (Tahoe) |
 | `ghx-linux` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | none | none: Linux x86_64 |
+| `goldfinger-vm` | formula | [goldfinger](https://github.com/21StarkCom/goldfinger) | `goldfinger-vm` | Go | Developer ID | 13 (Ventura) |
 | `heimdall` | formula | [heimdall](https://github.com/21StarkCom/heimdall) | `heimdall` | Go | Developer ID + notarized | any |
 | `idun` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | Developer ID + notarized | 27 (Golden Gate) |
 | `idun-linux` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | none | none: Linux x86_64 |
@@ -359,6 +359,20 @@ scoop install 21stark/ghx
 The Scoop manifest `bucket/ghx.json` installs `ghx.exe`, which `scripts/release-darwin.sh ghx`
 cross-compiles beside the macOS and Linux ones from the `vX.Y.Z` tag. Nothing signs it (no
 Authenticode certificate): Scoop checks the zip against the manifest's `hash`.
+
+## goldfinger-vm
+
+[`goldfinger-vm`](https://github.com/21StarkCom/goldfinger/blob/main/linux/README.md)
+controls Linux desktops over SSH and manages local Linux VMs with Tart.
+It requires an Apple silicon Mac with macOS 13 (Ventura) or later.
+
+```sh
+brew install 21StarkCom/tap/goldfinger-vm
+goldfinger-vm --version
+```
+
+The formula installs only the signed `goldfinger-vm` client. The separate `goldfinger`
+cask installs `Goldfinger.app` and the `goldfinger` command for macOS apps.
 
 ## heimdall
 
@@ -1105,6 +1119,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `frigg-linux` | frigg | `.github/workflows/release.yml` `publish` (`--asset-suffix linux_amd64.zip`) | GitHub Actions |
 | `ghx` | github-extended | `scripts/release-darwin.sh ghx`, for a `v*` tag | the signing Mac |
 | `ghx-linux` | github-extended | `scripts/release-darwin.sh ghx` (`--asset-suffix linux_x64.zip`) | the signing Mac |
+| `goldfinger-vm` | goldfinger | `linux/scripts/release-linux.sh` (`--asset-suffix goldfinger-vm_<version>_darwin_arm64.tar.gz`) | the signing Mac |
 | `heimdall` | heimdall | `scripts/release-darwin.sh` | the signing Mac |
 | `idun` | idun | `scripts/release-darwin.sh` | the signing Mac |
 | `idun-linux` | idun | `scripts/release-darwin.sh` (`--asset-suffix linux_x64.zip`) | the signing Mac |
