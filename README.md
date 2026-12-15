@@ -73,7 +73,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `floorplan` | formula | [floorplan](https://github.com/21StarkCom/floorplan) | `floorplan` | node ESM tree | none of its own; its native npm prebuilds are ad-hoc (the linker's signature; the three it renames, re-signed ad hoc in the keg) | any |
 | `frigg` | formula | [frigg](https://github.com/21StarkCom/frigg) | `frigg`, `frigg-*`, `frg-*`, `gws-*` | Go | ad-hoc | any |
 | `frigg-linux` | formula | [frigg](https://github.com/21StarkCom/frigg) | `frigg`, `frigg-*`, `frg-*`, `gws-*` | Go | none | none: Linux x86_64 |
-| `ghx` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | Developer ID + notarized | 27 (Golden Gate) |
+| `ghx` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | Developer ID + notarized | 26 (Tahoe) |
 | `ghx-linux` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | none | none: Linux x86_64 |
 | `heimdall` | formula | [heimdall](https://github.com/21StarkCom/heimdall) | `heimdall` | Go | Developer ID + notarized | any |
 | `idun` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | Developer ID + notarized | 27 (Golden Gate) |
@@ -326,8 +326,9 @@ brew install 21StarkCom/tap/ghx
 ```
 
 The release zip is a `bun build --compile` binary, Developer-ID signed + notarized, from
-a `vX.Y.Z` tag of the `github-extended` repo. It is compiled with the release Mac's Homebrew
-`bun`, whose build targets macOS 27.0, so the formula requires macOS 27 (Golden Gate).
+a `vX.Y.Z` tag of the `github-extended` repo. It is compiled on bun's own release runtime of
+the release Mac's `bun` version, whose build targets macOS 13.0. The formula requires
+macOS 26 (Tahoe), and the release refuses a binary whose floor is above 26.0.
 
 `ghx` was `njord`, an app of the `idun` repo, up to 0.32.1. `formula_renames.json` maps
 `njord` to `ghx` and `njord-linux` to `ghx-linux`, so `brew update` and `brew upgrade` move an
