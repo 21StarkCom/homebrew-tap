@@ -17,12 +17,12 @@ cask "idavoll" do
   # version / url / sha256 are release-specific and rewritten when idavoll's release calls
   # the bumper (the README's caller table), which publishes the .pkg as a release of this
   # tap — do not hand-edit them.
-  version "0.25.0"
-  sha256 "38123f6e97bd9b7db8d3d61b71ac13d7b090d7ef751fdb29bfce9ca2bb21a2e0"
+  version "0.25.1"
+  sha256 "4e8cf6da803b87165a3b5c35a1f989defc5f9e4db1fd2351ec56f12830d8de42"
 
   # The download keeps the asset's own name (idavoll-<version>.pkg), which `pkg` names.
   # Source release repo: 21StarkCom/idavoll
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idavoll-v0.25.0/idavoll-0.25.0.pkg"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idavoll-v0.25.1/idavoll-0.25.1.pkg"
   name "Idavoll"
   desc "Workspace installer for the 21Stark fleet, with its CLI"
   homepage "https://github.com/21StarkCom/homebrew-tap"
