@@ -6,9 +6,9 @@ class Muxctl < Formula
   desc "TypeScript CLI + engine for the cmux control API: spawn/split, todos, orphans"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/mux-control
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-v0.72.0/muxctl_v0.72.0_darwin_arm64.zip"
-  version "0.72.0"
-  sha256 "5ceb2ba6415db7f7e1cb65992a478c30bf43975fe94233f19926909f7dafb28d"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muxctl-v0.73.0/muxctl_v0.73.0_darwin_arm64.zip"
+  version "0.73.0"
+  sha256 "17c2c3d186c543e3cbf801f37e86076b8f10e444361a372ed371c5cd4beddd59"
 
   # No `urd` dependency: muxctl runs `urd` only for `ticket --repo <name>`, and says so in its
   # error when urd is missing. The caveats name the install line.
