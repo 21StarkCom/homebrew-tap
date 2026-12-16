@@ -8,9 +8,9 @@ class IdunLinux < Formula
   desc "Personal-ops maintenance CLI, Linux x86_64 build"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/idun
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idun-linux-v0.185.1/idun_v0.185.1_linux_x64.zip"
-  version "0.185.1"
-  sha256 "a8d907d8c86f5eb614608013923d96e89777b7e9d7a2bb0fe5b5ddae0e302404"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/idun-linux-v0.185.2/idun_v0.185.2_linux_x64.zip"
+  version "0.185.2"
+  sha256 "92a7230e8f64f6767cb199ca1303b7169f21098d9ba5df3aceb34126a66233a1"
 
   depends_on arch: :x86_64 # bun build --compile --target=bun-linux-x64
   depends_on :linux
