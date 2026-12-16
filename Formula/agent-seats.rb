@@ -7,9 +7,9 @@ class AgentSeats < Formula
   desc "Claude Code and Codex logins on one Mac: rotation, live usage, one daemon"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/agent-seats
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/agent-seats-v0.46.1/agent-seats_v0.46.1_darwin_arm64.zip"
-  version "0.46.1"
-  sha256 "1cc747e2d228345cb6d465aab9d3919a929c81e5fd9cf4450021965b0c9d44c4"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/agent-seats-v0.46.2/agent-seats_v0.46.2_darwin_arm64.zip"
+  version "0.46.2"
+  sha256 "bc701d533125b6bd9cf70d66cda817342cee030829bdad1c9e34517912fcc9a8"
 
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
