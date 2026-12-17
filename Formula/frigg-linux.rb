@@ -10,9 +10,9 @@ class FriggLinux < Formula
   # version / url / sha256 are rewritten when frigg's release calls the bumper with
   # --asset-suffix linux_amd64.zip (the README's caller table) — do not hand-edit them.
   # Source release repo: 21StarkCom/frigg
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/frigg-linux-v0.107.0/frigg_v0.107.0_linux_amd64.zip"
-  version "0.107.0"
-  sha256 "a18cb9187725f3cf1bf7719425945c6312c68943493bb50ff4097ff9be916e7e"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/frigg-linux-v0.108.0/frigg_v0.108.0_linux_amd64.zip"
+  version "0.108.0"
+  sha256 "9dea92321edbf64f6757f9f1630b3ede5b8260d27db6bf05b7635ceef644cfd1"
 
   depends_on arch: :x86_64 # frigg's release builds linux/amd64
   depends_on :linux
