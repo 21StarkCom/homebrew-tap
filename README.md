@@ -663,8 +663,10 @@ Use `scoop update sleipnir` to upgrade. Scoop keeps profiles in `%LOCALAPPDATA%\
 
 There is no Linux build.
 sleipnir's release builds each launcher (`apps/*/bin/*.mjs`) as one minified Bun bundle,
-and minified bundles at `packages/huginn/src/chat.ts` and
-`apps/huginn-bridge/src/journey-script.ts`, the only `.ts` files outside `node_modules`.
+and minified bundles at `packages/huginn/src/chat.ts`, `packages/huginn/src/terminal-host.ts`
+(from 0.143.0) and `apps/huginn-bridge/src/journey-script.ts`, the only `.ts` files outside
+`node_modules`. The formula names each of them under `libexec`, which `scripts/source-check.pl`
+requires before it passes a `.ts` file as a bundle.
 The release zip is that runnable tree (the bundles, their run-time files and a vendored
 prod `node_modules`), whose only Mach-O are the
 Developer-ID-signed darwin-arm64 `bare-fs`, `bare-path` and `bare-url` prebuilds, in a

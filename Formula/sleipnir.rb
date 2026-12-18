@@ -2,9 +2,9 @@
 
 # macOS build of sleipnir — a CLI that drives dedicated, persistent Chrome profiles
 # for ad-hoc agent tasks. Bun runs its minified bundles: the zip ships one at each launcher
-# (apps/*/bin/*.mjs) and at packages/huginn/src/chat.ts and apps/huginn-bridge/src/journey-script.ts,
-# with the run-time files (package.json, the extension folders, skills/) + vendored prod
-# node_modules. Its only native code is the darwin-arm64 bare-* prebuilds, signed
+# (apps/*/bin/*.mjs) and at packages/huginn/src/chat.ts, packages/huginn/src/terminal-host.ts and
+# apps/huginn-bridge/src/journey-script.ts, with the run-time files (package.json, the extension
+# folders, skills/) + vendored prod node_modules. Its only native code is the darwin-arm64 bare-* prebuilds, signed
 # (Developer ID) + notarized in the release zip.
 # The copies installed in the keg carry an ad hoc signature: as it installs each prebuild,
 # Homebrew rewrites its dylib install name to the opt path and re-signs it ad hoc.
@@ -12,9 +12,9 @@ class Sleipnir < Formula
   desc "Drive dedicated, persistent Chrome profiles for ad-hoc agent tasks"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/sleipnir
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.142.2/sleipnir_0.142.2_darwin_arm64.zip"
-  version "0.142.2"
-  sha256 "dce953bacf2baba5068c3003ac6c73cdf14fa1eb211a47010406ad512896dba3"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.143.0/sleipnir_0.143.0_darwin_arm64.zip"
+  version "0.143.0"
+  sha256 "62e283803be299fa130b92964a1a57dce7c3cc3f62d73240f9b1e6345d8c3a8d"
 
   depends_on arch: :arm64 # the zip ships only the darwin-arm64 bare-fs, bare-path and bare-url prebuilds
   depends_on "bun" # Bun runs the zip's minified bundles, which Bun's bundler built for Bun
@@ -330,6 +330,12 @@ class Sleipnir < Formula
     chat = shell_output("#{formula_opt_bin("bun")}/bun --no-env-file --config=/dev/null #{testpath}/chat.mjs " \
                         "#{libexec}/packages/huginn/src/chat.ts")
     assert_equal "function", chat.strip
+    # From 0.143.0, chat.ts runs terminal-host.ts as the helper that owns a chat's private shell.
+    # With no mode it loads its bundle, then exits 1 and prints nothing; a missing or broken
+    # bundle prints Bun's error.
+    terminal = shell_output("#{formula_opt_bin("bun")}/bun --no-env-file --config=/dev/null " \
+                            "#{libexec}/packages/huginn/src/terminal-host.ts 2>&1", 1)
+    assert_empty terminal
     # `slp gungnir` imports its package (and that package's own zod) only when it runs, so
     # `slp ua` never loads it; `adapters` loads its whole module graph with no browser or Huginn.
     assert_kind_of Array, JSON.parse(shell_output("#{bin}/slp gungnir adapters --json")).fetch("adapters")
