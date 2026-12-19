@@ -1,11 +1,11 @@
 {
     "##": "Source release repo: 21StarkCom/sleipnir",
-    "version": "0.142.2",
+    "version": "0.144.0",
     "description": "Drive dedicated Chrome profiles and use Huginn on Windows x64",
     "homepage": "https://github.com/21StarkCom/homebrew-tap",
     "license": "Proprietary",
-    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.142.2/sleipnir_0.142.2_windows_x64.zip",
-    "hash": "02f0679fe40f660e59233b47222862e4d99cc12390e032f60e4672cd04689689",
+    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.144.0/sleipnir_0.144.0_windows_x64.zip",
+    "hash": "3967658726267b0cc425c3b497ded6e8df6d98184e49f5b12495c9ab970abf25",
     "bin": [
         "slp.ps1",
         "sleipnir.ps1",
