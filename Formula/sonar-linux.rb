@@ -11,9 +11,9 @@ class SonarLinux < Formula
   # version / url / sha256 are rewritten when sonar's release calls the bumper with
   # --asset-suffix linux_amd64.zip (the README's caller table) — do not hand-edit them.
   # Source release repo: 21StarkCom/sonar
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sonar-linux-v0.20.0/sonar_v0.20.0_linux_amd64.zip"
-  version "0.20.0"
-  sha256 "5101594e46b8447baa839ce9cf545ec222684edd9dc6ff7d125ca963c2ee6e6c"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sonar-linux-v0.21.0/sonar_v0.21.0_linux_amd64.zip"
+  version "0.21.0"
+  sha256 "73cc841b0a1c583225e031a18105c0393c7444b61190b8773cd92eecbfc9ca0c"
 
   depends_on arch: :x86_64 # sonar's release builds linux/amd64
   depends_on :linux
