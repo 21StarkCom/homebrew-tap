@@ -9,9 +9,9 @@ class Sonar < Formula
   desc "Read-only CLI that resolves vendor links and probes URLs"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/sonar
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sonar-v0.20.0/sonar_v0.20.0_darwin_arm64.zip"
-  version "0.20.0"
-  sha256 "18e3afe342c46674b5a5f018b93bd1f5b6e0c2f0a01952e24ecdbfd9c03c6ab0"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sonar-v0.21.0/sonar_v0.21.0_darwin_arm64.zip"
+  version "0.21.0"
+  sha256 "b4190dfe97282663f13d74a9f22102fd48c1686dba5f8df8f3d0a2dc63fa320b"
 
   depends_on arch: :arm64
   depends_on :macos
