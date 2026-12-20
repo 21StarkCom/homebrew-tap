@@ -1,11 +1,11 @@
 {
     "##": "Source release repo: 21StarkCom/idun",
-    "version": "0.39.0",
+    "version": "0.39.1",
     "description": "Agent launchers: Claude Code and agy sessions in worktrees, from the idun repo",
     "homepage": "https://github.com/21StarkCom/homebrew-tap",
     "license": "Proprietary",
-    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.39.0/valkyrie_0.39.0_windows_x64.zip",
-    "hash": "b6cad40ab7bc8f1a6c782e6d39b3438937ead6ba3c1020bcccdbdbc03c87b677",
+    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/valkyrie-v0.39.1/valkyrie_0.39.1_windows_x64.zip",
+    "hash": "2669e1c3a6e9731a135073827175b138db6d5f61ee827b6f467956cd3f564587",
     "bin": [
         "valkyrie.exe",
         ["valkyrie.exe", "klod", "klod"],
