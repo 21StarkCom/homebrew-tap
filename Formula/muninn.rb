@@ -8,9 +8,9 @@ class Muninn < Formula
   desc "Cross-agent messaging for CLI agents over local SQLite"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/muninn
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muninn-v0.7.1/muninn-v0.7.1.tar.gz"
-  version "0.7.1"
-  sha256 "3a8946e6a619fd4815b78cb5544573cbd5819d17ff43141b3f1d798b000e6d27"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/muninn-v0.8.0/muninn-v0.8.0.tar.gz"
+  version "0.8.0"
+  sha256 "90d058c52022f566f4d263be10ef77fe322e2b4ac7a44a11a5868027345dd856"
 
   depends_on arch: :arm64
   depends_on :macos
