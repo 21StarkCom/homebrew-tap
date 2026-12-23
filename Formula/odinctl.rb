@@ -15,9 +15,9 @@ class Odinctl < Formula
   desc "Doors that run a playbook on the odin agent kernel (terminal and schedule)"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/odin
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/odinctl-v0.95.0/odinctl_0.95.0_darwin_arm64.zip"
-  version "0.95.0"
-  sha256 "8d64bd60612c2268516961282d57a2e9567a544ace0d633b81e61fd77e611e48"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/odinctl-v0.96.0/odinctl_0.96.0_darwin_arm64.zip"
+  version "0.96.0"
+  sha256 "4bccb35acbbd3f8482707ea9a2a62bb49b930dcdeefcb678ff151b3fc632c858"
 
   depends_on arch: :arm64 # the Agent SDK's vendored `claude` is darwin-arm64
   depends_on :macos
