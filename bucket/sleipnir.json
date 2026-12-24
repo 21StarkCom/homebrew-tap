@@ -12,5 +12,29 @@
         "huginn.ps1",
         "sleipnir-host.ps1",
         "sleipnir-mcp.ps1"
+    ],
+    "post_install": [
+        "$home_ = if ($env:SLEIPNIR_HOME) { $env:SLEIPNIR_HOME } else { \"$env:LOCALAPPDATA\\sleipnir\" }",
+        "$launcher = \"$home_\\huginn\\native-host.cmd\"",
+        "if ((Test-Path $launcher) -and -not (Select-String -LiteralPath $launcher -SimpleMatch '\\apps\\sleipnir\\' -Quiet)) {",
+        "    warn \"Another Sleipnir install runs Huginn's host ($launcher), so it was left alone. To use this one, run: slp huginn install\"",
+        "} else {",
+        "    & \"$dir\\huginn.ps1\" install --json | Out-Null",
+        "    if ($LASTEXITCODE -eq 0) { success \"Huginn's host is registered with Chrome.\" }",
+        "    else { warn \"Huginn's host is not registered with Chrome. To see why, run: slp huginn install\" }",
+        "}"
+    ],
+    "pre_uninstall": [
+        "$key = 'HKCU:\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.21stark.sleipnir'",
+        "$manifest = (Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).'(default)'",
+        "if ($manifest -and (Test-Path -LiteralPath $manifest)) {",
+        "    $launcher = (Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json).path",
+        "    if ((Test-Path -LiteralPath $launcher) -and (Select-String -LiteralPath $launcher -SimpleMatch '\\apps\\sleipnir\\' -Quiet)) { Remove-Item -LiteralPath $key }",
+        "}"
+    ],
+    "notes": [
+        "Huginn Chat finds Sleipnir now: install it from the Chrome Web Store, or press Reconnect in its popup.",
+        "Setup guide: https://gh.21stark.com/guides/huginn-chat/",
+        "Before 'scoop update sleipnir', close Chrome: Scoop skips the update while Chrome runs Huginn's host."
     ]
 }
