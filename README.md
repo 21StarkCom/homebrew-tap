@@ -649,17 +649,24 @@ or headed, plus a suite of capabilities).
 brew install 21StarkCom/tap/sleipnir
 ```
 
-On Windows x64, run these commands in PowerShell with Scoop installed.
+On Windows x64, run these commands in PowerShell. The first three lines install
+[Scoop](https://scoop.sh) and the Git that its buckets need; skip what you have.
 
 ```powershell
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+irm get.scoop.sh | iex
+scoop install git
 scoop bucket add 21stark https://github.com/21StarkCom/homebrew-tap
 scoop install 21stark/sleipnir
-slp ua
 ```
 
 The package includes Bun and axe-core. Install Chrome separately for browser commands.
-Use `scoop update sleipnir` to upgrade. Scoop keeps profiles in `%LOCALAPPDATA%\sleipnir`
-(or `SLEIPNIR_HOME`) when you run `scoop uninstall sleipnir`.
+The install also registers Huginn's native host with Chrome (`slp huginn install`), so Huginn Chat
+from the Chrome Web Store says **Connected** with no more steps. When another install of Sleipnir already
+runs that host, Scoop leaves it alone and says so.
+Use `scoop update sleipnir` to upgrade. Close Chrome first: Scoop skips the update while Chrome runs
+Huginn's host. `scoop uninstall sleipnir` takes the registration away and keeps profiles in
+`%LOCALAPPDATA%\sleipnir` (or `SLEIPNIR_HOME`).
 
 There is no Linux build.
 sleipnir's release builds each launcher (`apps/*/bin/*.mjs`) as one minified Bun bundle,
