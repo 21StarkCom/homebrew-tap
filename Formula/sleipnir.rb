@@ -12,9 +12,9 @@ class Sleipnir < Formula
   desc "Drive dedicated, persistent Chrome profiles for ad-hoc agent tasks"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/sleipnir
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.145.0/sleipnir_0.145.0_darwin_arm64.zip"
-  version "0.145.0"
-  sha256 "70ff73dc92b118ea05a577ffc553196361af7981ed9ff0ed0c4ea4dfa37838c1"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/sleipnir-v0.146.0/sleipnir_0.146.0_darwin_arm64.zip"
+  version "0.146.0"
+  sha256 "7b75658f27943b0bd8cc6c3a27422707aee0e569dec926102b79da3f1dbe32b9"
 
   depends_on arch: :arm64 # the zip ships only the darwin-arm64 bare-fs, bare-path and bare-url prebuilds
   depends_on "bun" # Bun runs the zip's minified bundles, which Bun's bundler built for Bun
