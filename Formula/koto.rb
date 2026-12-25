@@ -15,9 +15,9 @@ class Koto < Formula
   # version / url / sha256 are rewritten when kotodama's koto-tap.yml calls the bumper — do not
   # hand-edit them.
   # Source release repo: 21StarkCom/kotodama
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/koto-v0.85.0/koto_0.85.0_darwin_arm64.zip"
-  version "0.85.0"
-  sha256 "203c9a92343751f05e7194a2dccdf2eb82fd9093fccca79c0d86b3fd238bc97b"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/koto-v0.86.0/koto_0.86.0_darwin_arm64.zip"
+  version "0.86.0"
+  sha256 "1120bbc58cb8565462f5be499d39b758d01a3a4a231baa7481cd9289a850bf71"
 
   depends_on arch: :arm64
   depends_on :macos
