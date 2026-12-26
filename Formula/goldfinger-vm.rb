@@ -5,9 +5,9 @@ class GoldfingerVm < Formula
   desc "Operate Linux desktops over SSH or Tart from a Mac"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/goldfinger
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/goldfinger-vm-v0.27.0/goldfinger-vm_0.27.0_darwin_arm64.tar.gz"
-  version "0.27.0"
-  sha256 "2ba77a48d74cc7e7d0e6920e733e1ffabbc918c0faa6e054c2db7d53bde74846"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/goldfinger-vm-v0.28.0/goldfinger-vm_0.28.0_darwin_arm64.tar.gz"
+  version "0.28.0"
+  sha256 "946030a33af73e389bc250285a1be5689d11ad50a069137669d1bd16e31e8c34"
 
   depends_on arch: :arm64
   depends_on macos: :ventura
