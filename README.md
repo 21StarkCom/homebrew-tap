@@ -2,7 +2,7 @@
 
 Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew as
 `21StarkCom/tap`. It puts the fleet's tools on an Apple Silicon Mac with one
-`brew install`: 26 formulae for the CLIs and 4 casks for the GUI apps, each a signed
+`brew install`: 26 formulae for the CLIs and 5 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus nine `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, box and idun's two apps
 (`idun-linux` and `valkyrie-linux`), and four Scoop manifests, the Windows x64 builds of ghx, sleipnir, ticketctl and valkyrie
@@ -10,7 +10,7 @@ the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, 
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Source releases update 41 of the 43 entries. See the two exceptions under
+**Status:** active. Source releases update 42 of the 44 entries. See the two exceptions under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
 
@@ -102,6 +102,7 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `valkyrie-linux` | formula | [idun](https://github.com/21StarkCom/idun) | `valkyrie` | `bun build --compile` | none | none: Linux x86_64 |
 | `atlas` (cask) | cask | [atlas](https://github.com/21StarkCom/atlas) | `Atlas.app` | Electron app | Developer ID + notarized + stapled | 13 (Ventura); its bundled Node needs 13.5 |
 | `goldfinger` (cask) | cask | [goldfinger](https://github.com/21StarkCom/goldfinger) | `Goldfinger.app` (nesting Goldfinger Control, the menu bar helper, from 0.8.0), `goldfinger` | Swift app | Developer ID + notarized + stapled | 26 (Tahoe) |
+| `kotodama-recorder` (cask) | cask | [kotodama](https://github.com/21StarkCom/kotodama) | `Kotodama Recorder.app` | Electron app with a Swift helper and `koto` | Developer ID + notarized + stapled | 15 (Sequoia) |
 | `idavoll` (cask) | cask | [idavoll](https://github.com/21StarkCom/idavoll) | `Idavoll.app`, `/usr/local/bin/idavoll`, from the release's `.pkg` | Go CLI in an Electron app | Developer ID + notarized + stapled `.pkg` | 13 (Ventura) |
 | `mimir` (cask) | cask | [mimir](https://github.com/21StarkCom/mimir) | `Mimir.app`, `mimir` | Swift app | Developer ID + notarized + stapled | 26 (Tahoe) |
 | `ghx` (Scoop) | Scoop manifest | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx.exe` | `bun build --compile` | none | none: Windows x64 |
@@ -894,6 +895,20 @@ and **stapled**: every install or upgrade lands it quarantined, and Gatekeeper
 validates its stapled ticket offline at the first launch after each.
 Released from the source repo's `desktop-v*` tags (parallel to the CLI's `cli-v*`).
 
+## kotodama-recorder (call recorder — cask)
+
+**Kotodama Recorder** is the menu bar app of [kotodama](https://github.com/21StarkCom/kotodama): it finds a
+call, asks, and records the other people and the microphone as two tracks. Then it uploads the recording as
+the signed-in person.
+
+```sh
+brew install --cask 21StarkCom/tap/kotodama-recorder
+```
+
+`Kotodama Recorder.app` lands in `/Applications`. It nests its own `koto`, and the cask exposes no `binary`:
+`koto` is its own formula. **macOS 15+ arm64.** The build is Developer-ID signed, notarized and stapled.
+Released from the source repo's `desktop-v*` tags.
+
 ## goldfinger (background computer use — cask)
 
 [`goldfinger`](https://github.com/21StarkCom/goldfinger) — background computer use for
@@ -1157,6 +1172,7 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `atlas` (cask) | atlas | none: no release step bumps it, so re-point it by hand at a `desktop-v*` release (`--asset-suffix .zip`) | — |
 | `goldfinger` (cask) | goldfinger | `macos/scripts/release-darwin.sh` | the signing Mac |
 | `idavoll` (cask) | idavoll | the Mac release steps in `mac/README.md`, after the publish of a `mac-v*` tag (`--asset-suffix .pkg`) | the operator's Mac |
+| `kotodama-recorder` (cask) | kotodama | the Mac app steps in `docs/ops/release.md`, after the publish of a `desktop-v*` tag | the signing Mac |
 | `mimir` (cask) | mimir | `scripts/release-darwin.sh` | the signing Mac |
 | `ghx` (Scoop) | github-extended | `scripts/release-darwin.sh ghx` (`--scoop --asset-suffix windows_x64.zip`) | the signing Mac |
 | `sleipnir` (Scoop) | sleipnir | `scripts/release-darwin.sh` (`--scoop`) | the signing Mac |
