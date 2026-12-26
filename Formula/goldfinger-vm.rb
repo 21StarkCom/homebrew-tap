@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# Developer ID signed Mac client for Linux desktops. The goldfinger cask owns the macOS app.
+# Developer ID signed Mac client for Linux and Windows desktops.
+# It also manages Linux VMs with Tart. The goldfinger cask owns the macOS app.
 class GoldfingerVm < Formula
-  desc "Operate Linux desktops over SSH or Tart from a Mac"
+  desc "Operate Linux and Windows desktops over SSH from a Mac"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/goldfinger
   url "https://github.com/21StarkCom/homebrew-tap/releases/download/goldfinger-vm-v0.28.0/goldfinger-vm_0.28.0_darwin_arm64.tar.gz"
