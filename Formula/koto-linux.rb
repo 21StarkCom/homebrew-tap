@@ -14,9 +14,9 @@ class KotoLinux < Formula
   # version / url / sha256 are rewritten when kotodama's koto-tap.yml calls the bumper with
   # --asset-suffix linux_amd64.zip (the README's caller table) — do not hand-edit them.
   # Source release repo: 21StarkCom/kotodama
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/koto-linux-v0.94.1/koto_0.94.1_linux_amd64.zip"
-  version "0.94.1"
-  sha256 "c858f0b2106462c2b3d6153c65eeb7b579761d1a0789efd4fa64fd4bcc3462e8"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/koto-linux-v0.95.0/koto_0.95.0_linux_amd64.zip"
+  version "0.95.0"
+  sha256 "61e9ef446a546cd16c68754c57eaba189b365a278c402fe71890536a42afb5c8"
 
   depends_on arch: :x86_64 # kotodama's release builds linux/amd64
   depends_on :linux
