@@ -1,10 +1,10 @@
 {
     "##": "Source release repo: 21StarkCom/tracker-control",
-    "version": "0.120.0",
+    "version": "0.121.0",
     "description": "Ticket CLI for Jira and ClickUp, built from alfred's ticket code",
     "homepage": "https://github.com/21StarkCom/homebrew-tap",
     "license": "Proprietary",
-    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.120.0/ticketctl_v0.120.0_windows_x64.zip",
-    "hash": "a5cb3eaadd64fa00200704c87d3f0115439c2d646c39fc0de964aaf49e77fc3d",
+    "url": "https://github.com/21StarkCom/homebrew-tap/releases/download/ticketctl-v0.121.0/ticketctl_v0.121.0_windows_x64.zip",
+    "hash": "97bc465c4fb624b40c44a1f23cef90919a53781bbadf300d1703bda0068c442c",
     "bin": "ticketctl.exe"
 }
