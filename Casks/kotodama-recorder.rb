@@ -10,11 +10,11 @@
 cask "kotodama-recorder" do
   # version / url / sha256 are release-specific. A person runs the bumper after each release (the
   # README's caller table), which publishes the zip as a release of this tap — do not hand-edit them.
-  version "0.9.0"
-  sha256 "8b9a78ded01cf8fc4d43f7ff204ba743338247391e03ae3df6544ff37d45355a"
+  version "0.10.0"
+  sha256 "b6a613a2f329774f72a7a77c97a620022e6d4c114ea27ec2f541421b4afc785e"
 
   # Source release repo: 21StarkCom/kotodama
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/kotodama-recorder-v0.9.0/Kotodama-Recorder_0.9.0_darwin_arm64.zip"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/kotodama-recorder-v0.10.0/Kotodama-Recorder_0.10.0_darwin_arm64.zip"
   name "Kotodama Recorder"
   desc "Menu bar app that records a call and sends it to kotodama"
   homepage "https://github.com/21StarkCom/homebrew-tap"
