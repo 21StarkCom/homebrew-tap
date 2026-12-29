@@ -2,7 +2,7 @@
 
 Public [Homebrew](https://brew.sh) tap for the 21Stark fleet, referenced by brew as
 `21StarkCom/tap`. It puts the fleet's tools on an Apple Silicon Mac with one
-`brew install`: 26 formulae for the CLIs and 5 casks for the GUI apps, each a signed
+`brew install`: 25 formulae for the CLIs and 5 casks for the GUI apps, each a signed
 macOS arm64 build (muninn: an unsigned bash tree) pulled from a GitHub Release, plus nine `-linux` formulae,
 the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, box and idun's two apps
 (`idun-linux` and `valkyrie-linux`), and four Scoop manifests, the Windows x64 builds of ghx, sleipnir, ticketctl and valkyrie
@@ -10,7 +10,7 @@ the Linux x86_64 builds for the devbox of muxctl, frigg, urd, sonar, koto, ghx, 
 release of this tap with no GitHub login. The source repos stay private. The tap builds nothing. It only pins
 each entry to a published release, and each source repo's release re-pins its own entry by pull request.
 
-**Status:** active. Source releases update 42 of the 44 entries. See the two exceptions under
+**Status:** active. Source releases update 41 of the 43 entries. See the two exceptions under
 [How it fits the fleet](#how-it-fits-the-fleet). Contributors: the rules for editing an
 entry, running the bumper and verifying a change are in [CLAUDE.md](CLAUDE.md).
 
@@ -75,7 +75,6 @@ see a Scoop manifest. The bumper pins one with `scripts/bump.sh --scoop` (see
 | `ghx` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | Developer ID + notarized | 26 (Tahoe) |
 | `ghx-linux` | formula | [github-extended](https://github.com/21StarkCom/github-extended) | `ghx` | `bun build --compile` | none | none: Linux x86_64 |
 | `goldfinger-vm` | formula | [goldfinger](https://github.com/21StarkCom/goldfinger) | `goldfinger-vm` | Go | Developer ID | 13 (Ventura) |
-| `heimdall` | formula | [heimdall](https://github.com/21StarkCom/heimdall) | `heimdall` | Go | Developer ID + notarized | any |
 | `idun` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | Developer ID + notarized | 27 (Golden Gate) |
 | `idun-linux` | formula | [idun](https://github.com/21StarkCom/idun) | `idun` | `bun build --compile` | none | none: Linux x86_64 |
 | `koto` | formula | [kotodama](https://github.com/21StarkCom/kotodama) | `koto` | Go | ad-hoc | any |
@@ -374,20 +373,6 @@ goldfinger-vm --version
 
 The formula installs only the signed `goldfinger-vm` client. The separate `goldfinger`
 cask installs `Goldfinger.app` and the `goldfinger` command for macOS apps.
-
-## heimdall
-
-The [`heimdall`](https://github.com/21StarkCom/heimdall) CLI — personal
-native-APNs push relay. `heimdall send <title>` fires a Mac banner **and** pushes
-to your iPhone / iPad via your own APNs key and app (no third-party push service).
-
-```sh
-brew install 21StarkCom/tap/heimdall
-```
-
-The zip is the Developer-ID-signed + notarized `heimdall` binary. Config (backend URL +
-send-secret) reads from the login Keychain (service `heimdall`), or `HEIMDALL_URL` /
-`HEIMDALL_SEND_SECRET`.
 
 ## idun
 
@@ -1144,7 +1129,6 @@ the formula's release `<entry>-v<version>` of this tap, and opens its own PR fro
 | `ghx` | github-extended | `scripts/release-darwin.sh ghx`, for a `v*` tag | the signing Mac |
 | `ghx-linux` | github-extended | `scripts/release-darwin.sh ghx` (`--asset-suffix linux_x64.zip`) | the signing Mac |
 | `goldfinger-vm` | goldfinger | `linux/scripts/release-linux.sh` (`--asset-suffix goldfinger-vm_<version>_darwin_arm64.tar.gz`) | the signing Mac |
-| `heimdall` | heimdall | `scripts/release-darwin.sh` | the signing Mac |
 | `idun` | idun | `scripts/release-darwin.sh` | the signing Mac |
 | `idun-linux` | idun | `scripts/release-darwin.sh` (`--asset-suffix linux_x64.zip`) | the signing Mac |
 | `koto` | kotodama | `.github/workflows/koto-tap.yml`, on a published `v*` release | GitHub Actions |
