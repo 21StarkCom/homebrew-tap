@@ -7,9 +7,9 @@ class Box < Formula
   desc "Remote boxes: the devbox and the winbox VMs, and the Macs, run from the Mac"
   homepage "https://github.com/21StarkCom/homebrew-tap"
   # Source release repo: 21StarkCom/remote-boxes
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/box-v0.27.0/box_0.27.0_darwin_arm64.zip"
-  version "0.27.0"
-  sha256 "e3dfd79dae707581b2321592c2af921b1455ca062fa00592a72ad1ef39702ce1"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/box-v0.27.1/box_0.27.1_darwin_arm64.zip"
+  version "0.27.1"
+  sha256 "fa53c06183a11af755e0bbc8aeaee551e7b14c304d373d034d68300d5ef0a433"
 
   depends_on arch: :arm64
   depends_on macos: :golden_gate # the release Mac's Homebrew bun builds it for macOS 27.0; bare symbol == ">="
