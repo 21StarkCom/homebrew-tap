@@ -993,6 +993,7 @@ podium --version
 The cask installs `Podium.app` in `/Applications` and links the bundled CLI as `podium`.
 Podium uses local profiles. It does not require an Orca account.
 Use `brew upgrade --cask 21StarkCom/tap/podium` to update the app.
+Before an update from `0.2.0`, quit Podium and end its terminals: the first start of `0.3.0` moves the saved data.
 
 ## mimir (credential vault — cask)
 
