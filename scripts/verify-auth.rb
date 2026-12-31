@@ -9,9 +9,9 @@ require "open3"
 require "tmpdir"
 
 root = Pathname.new(__dir__).parent
-# VERIFY_AUTH_ENTRIES, when it names any, limits the check to those entries
-# (paths from the tap root, space-separated): CI's changed entries.
-entries = ENV.fetch("VERIFY_AUTH_ENTRIES", "").split
+# Arguments, when there are any, limit the check to those entries (paths from the
+# tap root): CI's changed entries.
+entries = ARGV
 # A cask can also sit in Casks/<first character>/ (Casks/i/idavoll.rb).
 paths = if entries.empty?
   root.glob("{Formula,Casks}/*.rb") + root.glob("Casks/*/*.rb")
