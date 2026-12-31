@@ -112,10 +112,14 @@ jobs:
         # reject a missing token and keep it out of its JSON metadata. The job runs only
         # when an entry changed or FULL.
         run: |
+          # Arguments, not a variable: brew drops each variable without the HOMEBREW_
+          # prefix, and with no list the script checks every entry.
+          entries=()
           if [[ "$FULL" != true ]]; then
-            export VERIFY_AUTH_ENTRIES="$FORMULAE_FILES $CASKS_FILES"
+            # Space-separated; entry names hold no space, quote or glob character.
+            read -ra entries <<<"$FORMULAE_FILES $CASKS_FILES"
           fi
-          brew ruby scripts/verify-auth.rb
+          brew ruby scripts/verify-auth.rb "${entries[@]}"
       - name: Audit and fetch the changed formulae (every formula on a full run)
         if: env.FULL == 'true' || needs.changes.outputs.formulae == 'true'
         env:
