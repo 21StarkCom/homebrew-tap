@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 cask "podium" do
-  version "0.3.1"
-  sha256 "b78ea1af914c8c593124768350d17290662ef2a83ef1d84eb80d957a7c325594"
+  version "0.3.2"
+  sha256 "49d9c503e15a8b2dab0dd4552169aa10e560db08b0c66f210c108be9b3c7744b"
 
   # Source release repo: 21StarkCom/podium
-  url "https://github.com/21StarkCom/homebrew-tap/releases/download/podium-v0.3.1/Podium_0.3.1_darwin_arm64.zip"
+  url "https://github.com/21StarkCom/homebrew-tap/releases/download/podium-v0.3.2/Podium_0.3.2_darwin_arm64.zip"
   name "Podium"
   desc "Workspace for local coding agents and terminals"
   homepage "https://github.com/21StarkCom/homebrew-tap"
